@@ -12,9 +12,13 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
@@ -197,8 +201,14 @@ fun ShareScreen(initialText: String, onFinish: () -> Unit) {
                     Button(
                         onClick = { post() },
                         modifier = Modifier.weight(1f),
-                        enabled = text.isNotBlank()
+                        enabled = text.isNotBlank(),
+                        contentPadding = ButtonDefaults.ButtonWithIconContentPadding
                     ) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.Send,
+                            contentDescription = null
+                        )
+                        Spacer(Modifier.size(ButtonDefaults.IconSpacing))
                         Text(stringResource(R.string.post_button))
                     }
                 }
