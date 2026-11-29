@@ -17,6 +17,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -33,6 +35,7 @@ import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -288,6 +291,13 @@ fun MainScreen(onAbout: () -> Unit = {}) {
                             onCheckedChange = {
                                 localOnly = it
                                 Prefs.setDefaultLocalOnly(context, it)
+                            },
+                            thumbContent = {
+                                Icon(
+                                    imageVector = if (localOnly) Icons.Filled.Check else Icons.Filled.Close,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(SwitchDefaults.IconSize)
+                                )
                             }
                         )
                     }
@@ -344,6 +354,13 @@ fun MainScreen(onAbout: () -> Unit = {}) {
                             onCheckedChange = {
                                 pureBlack = it
                                 Prefs.setPureBlackMode(context, it)
+                            },
+                            thumbContent = {
+                                Icon(
+                                    imageVector = if (pureBlack) Icons.Filled.Check else Icons.Filled.Close,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(SwitchDefaults.IconSize)
+                                )
                             }
                         )
                     }
