@@ -38,7 +38,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
@@ -57,6 +59,7 @@ import kotlinx.coroutines.launch
 fun ShareScreen(initialText: String, onFinish: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
+    val haptic = LocalHapticFeedback.current
 
     var account by remember { mutableStateOf(Prefs.account(context)) }
     var text by rememberSaveable { mutableStateOf(initialText) }
@@ -91,6 +94,7 @@ fun ShareScreen(initialText: String, onFinish: () -> Unit) {
                     visibility = visibility,
                     localOnly = localOnly
                 )
+                haptic.performHapticFeedback(HapticFeedbackType.Confirm)
                 Toast.makeText(context, toastPosted, Toast.LENGTH_SHORT).show()
                 onFinish()
             } catch (e: Exception) {
