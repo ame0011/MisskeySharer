@@ -57,7 +57,7 @@ fun ShareScreen(initialText: String, onFinish: () -> Unit) {
     val scope = rememberCoroutineScope()
     val haptic = LocalHapticFeedback.current
 
-    var account by remember { mutableStateOf(Prefs.account(context)) }
+    val account = remember { Prefs.account(context) }
     var text by rememberSaveable { mutableStateOf(initialText) }
     var visibility by rememberSaveable { mutableStateOf(Prefs.defaultVisibility(context)) }
     var localOnly by rememberSaveable { mutableStateOf(Prefs.defaultLocalOnly(context)) }

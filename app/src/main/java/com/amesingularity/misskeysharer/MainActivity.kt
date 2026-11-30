@@ -28,6 +28,11 @@ class MainActivity : ComponentActivity() {
     }
 }
 
+private object MainRoute {
+    const val MAIN = "main"
+    const val ABOUT = "about"
+}
+
 /** Main(設定) と About の遷移を管理する NavHost */
 @Composable
 private fun MainApp() {
@@ -35,18 +40,18 @@ private fun MainApp() {
 
     NavHost(
         navController = navController,
-        startDestination = "main",
+        startDestination = MainRoute.MAIN,
         modifier = Modifier.fillMaxSize()
     ) {
-        composable("main") {
+        composable(MainRoute.MAIN) {
             MainScreen(onAbout = {
-                navController.navigate("about") {
+                navController.navigate(MainRoute.ABOUT) {
                     // ボタン2連続タップなどでAbout画面が複数積み重なるの(多重遷移)を防ぐ
                     launchSingleTop = true
                 }
             })
         }
-        composable("about") {
+        composable(MainRoute.ABOUT) {
             AboutScreen(onBack = { navController.popBackStack() })
         }
     }
