@@ -4,6 +4,7 @@ import android.content.Intent
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -77,6 +78,22 @@ fun ShareScreen(initialText: String, onFinish: () -> Unit) {
                 }
             }
         }
+    }
+
+    if (!uiState.isLoaded) {
+        Scaffold(
+            topBar = { TopAppBar(title = { Text(stringResource(R.string.share_to)) }) }
+        ) { padding ->
+            Box(
+                modifier = Modifier
+                    .padding(padding)
+                    .fillMaxSize(),
+                contentAlignment = Alignment.Center
+            ) {
+                CircularProgressIndicator()
+            }
+        }
+        return
     }
 
     val acc = uiState.account

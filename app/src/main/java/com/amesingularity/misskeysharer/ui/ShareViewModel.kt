@@ -24,6 +24,7 @@ data class ShareUiState(
     val visibility: Visibility = Visibility.HOME,
     val localOnly: Boolean = false,
     val posting: Boolean = false,
+    val isLoaded: Boolean = false,
 )
 
 sealed interface ShareUiEvent {
@@ -51,6 +52,7 @@ class ShareViewModel(
                     account = accountRepository.getAccount(),
                     visibility = settingsRepository.getDefaultVisibility(),
                     localOnly = settingsRepository.getDefaultLocalOnly(),
+                    isLoaded = true,
                 )
             }
         }

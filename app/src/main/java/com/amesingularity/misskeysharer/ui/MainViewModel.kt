@@ -31,6 +31,7 @@ data class MainUiState(
     val localOnly: Boolean = false,
     val pureBlack: Boolean = false,
     val showClearConfirm: Boolean = false,
+    val isLoaded: Boolean = false,
 )
 
 sealed interface MainUiEvent {
@@ -70,6 +71,7 @@ class MainViewModel(
                     visibility = settingsRepository.getDefaultVisibility(),
                     localOnly = settingsRepository.getDefaultLocalOnly(),
                     pureBlack = settingsRepository.getPureBlackMode(),
+                    isLoaded = true,
                 )
             }
         }

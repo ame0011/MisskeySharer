@@ -5,6 +5,7 @@ import android.content.Intent
 import android.widget.Toast
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -140,7 +141,14 @@ fun MainScreen(onAbout: () -> Unit = {}) {
                     )
 
                     val acc = uiState.account
-                    if (acc == null) {
+                    if (!uiState.isLoaded) {
+                        Box(
+                            modifier = Modifier.fillMaxWidth(),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            CircularProgressIndicator(modifier = Modifier.size(24.dp))
+                        }
+                    } else if (acc == null) {
                         Text(
                             stringResource(R.string.account_not_connected),
                             style = MaterialTheme.typography.bodyMedium
