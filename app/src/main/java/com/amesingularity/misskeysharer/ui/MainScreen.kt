@@ -32,9 +32,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
@@ -134,23 +131,11 @@ fun MainScreen(onAbout: () -> Unit = {}) {
         }
     }
 
-    fun toggleLocalOnly() {
-        val next = !localOnly
-        localOnly = next
-        Prefs.setDefaultLocalOnly(context, next)
-    }
-
     fun togglePureBlack() {
         val next = !pureBlack
         pureBlack = next
         Prefs.setPureBlackMode(context, next)
     }
-
-    val visibilityOptions = listOf(
-        stringResource(R.string.visibility_public) to Prefs.VISIBILITY_PUBLIC,
-        stringResource(R.string.visibility_home) to Prefs.VISIBILITY_HOME,
-        stringResource(R.string.visibility_followers) to Prefs.VISIBILITY_FOLLOWERS
-    )
 
     Scaffold(
         topBar = {
@@ -240,7 +225,7 @@ fun MainScreen(onAbout: () -> Unit = {}) {
                         }
                     } else {
                         Text(
-                            "@${acc.username ?: "?"}@${acc.instance.removePrefix("https://").removePrefix("http://")}",
+                            accountHandle(acc.username, acc.instance),
                             style = MaterialTheme.typography.bodyLarge
                         )
                         Text(
@@ -272,59 +257,22 @@ fun MainScreen(onAbout: () -> Unit = {}) {
                         modifier = Modifier.padding(top = 8.dp, start = 16.dp, end = 16.dp)
                     )
 
-                    SingleChoiceSegmentedButtonRow(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 16.dp, vertical = 12.dp)
-                    ) {
-                        visibilityOptions.forEachIndexed { index, (label, value) ->
-                            SegmentedButton(
-                                selected = visibility == value,
-                                onClick = {
-                                    visibility = value
-                                    Prefs.setDefaultVisibility(context, value)
-                                },
-                                shape = SegmentedButtonDefaults.itemShape(
-                                    index = index,
-                                    count = visibilityOptions.size
-                                )
-                            ) {
-                                Text(label)
-                            }
-                        }
-                    }
+                    VisibilitySegmentedRow(
+                        selected = visibility,
+                        onSelected = { value ->
+                            visibility = value
+                            Prefs.setDefaultVisibility(context, value)
+                        },
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)
+                    )
 
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable(onClick = { toggleLocalOnly() })
-                            .semantics(mergeDescendants = true) {},
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Column(
-                            modifier = Modifier
-                                .weight(1f)
-                                .padding(16.dp)
-                        ) {
-                            Text(stringResource(R.string.local_only_label), style = MaterialTheme.typography.bodyMedium)
-                            Text(
-                                stringResource(R.string.local_only_sub),
-                                style = MaterialTheme.typography.bodySmall
-                            )
+                    LocalOnlyToggleRow(
+                        checked = localOnly,
+                        onCheckedChange = { next ->
+                            localOnly = next
+                            Prefs.setDefaultLocalOnly(context, next)
                         }
-                        Switch(
-                            modifier = Modifier.padding(end = 16.dp), // これがないとスイッチが右端に寄りすぎて見栄えが悪い
-                            checked = localOnly,
-                            onCheckedChange = { toggleLocalOnly() },
-                            thumbContent = {
-                                Icon(
-                                    imageVector = if (localOnly) Icons.Filled.Check else Icons.Filled.Close,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(SwitchDefaults.IconSize)
-                                )
-                            }
-                        )
-                    }
+                    )
                 }
             }
 

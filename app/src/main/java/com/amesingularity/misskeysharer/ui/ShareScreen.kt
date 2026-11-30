@@ -3,7 +3,7 @@ package com.amesingularity.misskeysharer.ui
 import android.content.Intent
 import android.widget.Toast
 import androidx.activity.ComponentActivity
-import androidx.compose.foundation.clickable
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -15,8 +15,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Send
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -25,11 +23,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
-import androidx.compose.material3.Switch
-import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -47,7 +40,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -80,12 +72,6 @@ fun ShareScreen(initialText: String, onFinish: () -> Unit) {
         NoAccountScreen()
         return
     }
-
-    val visibilityOptions = listOf(
-        stringResource(R.string.visibility_public) to Prefs.VISIBILITY_PUBLIC,
-        stringResource(R.string.visibility_home) to Prefs.VISIBILITY_HOME,
-        stringResource(R.string.visibility_followers) to Prefs.VISIBILITY_FOLLOWERS
-    )
 
     fun post() {
         posting = true
@@ -125,10 +111,7 @@ fun ShareScreen(initialText: String, onFinish: () -> Unit) {
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Text(
-                text = stringResource(
-                    R.string.post_destination,
-                    "@${acc.username ?: "?"}@${acc.instance.removePrefix("https://").removePrefix("http://")}"
-                ),
+                text = stringResource(R.string.post_destination, accountHandle(acc.username, acc.instance)),
                 style = MaterialTheme.typography.bodySmall,
                 modifier = Modifier.padding(horizontal = 16.dp)
             )
@@ -163,60 +146,17 @@ fun ShareScreen(initialText: String, onFinish: () -> Unit) {
                 style = MaterialTheme.typography.bodyMedium,
                 modifier = Modifier.padding(horizontal = 16.dp)
             )
-            SingleChoiceSegmentedButtonRow(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp)
-            ) {
-                visibilityOptions.forEachIndexed { index, (label, value) ->
-                    SegmentedButton(
-                        selected = visibility == value,
-                        onClick = { visibility = value },
-                        shape = SegmentedButtonDefaults.itemShape(
-                            index = index,
-                            count = visibilityOptions.size
-                        )
-                    ) {
-                        Text(label)
-                    }
-                }
-            }
+            VisibilitySegmentedRow(
+                selected = visibility,
+                onSelected = { visibility = it },
+                modifier = Modifier.padding(horizontal = 16.dp)
+            )
 
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clickable(
-                        onClick = { localOnly = !localOnly },
-                        enabled = !posting
-                    )
-                    .semantics(mergeDescendants = true) {},
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Column(
-                    modifier = Modifier
-                        .weight(1f)
-                        .padding(16.dp)
-                        ) {
-                    Text(stringResource(R.string.local_only_label), style = MaterialTheme.typography.bodyMedium)
-                    Text(
-                        stringResource(R.string.local_only_sub),
-                        style = MaterialTheme.typography.bodySmall
-                    )
-                }
-                Switch(
-                    modifier = Modifier.padding(end = 16.dp), // これがないとスイッチが右端に寄りすぎて見栄えが悪い
-                    checked = localOnly,
-                    onCheckedChange = { localOnly = it },
-                    enabled = !posting,
-                    thumbContent = {
-                        Icon(
-                            imageVector = if (localOnly) Icons.Filled.Check else Icons.Filled.Close,
-                            contentDescription = null,
-                            modifier = Modifier.size(SwitchDefaults.IconSize)
-                        )
-                    }
-                )
-            }
+            LocalOnlyToggleRow(
+                checked = localOnly,
+                onCheckedChange = { localOnly = it },
+                enabled = !posting
+            )
 
             if (posting) {
                 Row(

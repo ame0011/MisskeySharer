@@ -1,0 +1,110 @@
+package com.amesingularity.misskeysharer.ui
+
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+import com.amesingularity.misskeysharer.Prefs
+import com.amesingularity.misskeysharer.R
+
+/** 投稿先アカウントの表示用ハンドルを組み立てる */
+internal fun accountHandle(username: String?, instance: String): String =
+    "@${username ?: "?"}@${instance.removePrefix("https://").removePrefix("http://")}"
+
+/** 公開範囲の選択肢（ラベル, 値）を返す */
+@Composable
+internal fun visibilityOptions(): List<Pair<String, String>> = listOf(
+    stringResource(R.string.visibility_public) to Prefs.VISIBILITY_PUBLIC,
+    stringResource(R.string.visibility_home) to Prefs.VISIBILITY_HOME,
+    stringResource(R.string.visibility_followers) to Prefs.VISIBILITY_FOLLOWERS
+)
+
+/** 公開範囲の選択行 */
+@Composable
+internal fun VisibilitySegmentedRow(
+    selected: String,
+    onSelected: (String) -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true
+) {
+    val options = visibilityOptions()
+    SingleChoiceSegmentedButtonRow(modifier = modifier.fillMaxWidth()) {
+        options.forEachIndexed { index, (label, value) ->
+            SegmentedButton(
+                selected = selected == value,
+                onClick = { onSelected(value) },
+                enabled = enabled,
+                shape = SegmentedButtonDefaults.itemShape(
+                    index = index,
+                    count = options.size
+                )
+            ) {
+                Text(label)
+            }
+        }
+    }
+}
+
+/** ローカルのみ設定のトグル行 */
+@Composable
+internal fun LocalOnlyToggleRow(
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true
+) {
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .clickable(
+                onClick = { onCheckedChange(!checked) },
+                enabled = enabled
+            )
+            .semantics(mergeDescendants = true) {},
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .padding(16.dp)
+        ) {
+            Text(stringResource(R.string.local_only_label), style = MaterialTheme.typography.bodyMedium)
+            Text(
+                stringResource(R.string.local_only_sub),
+                style = MaterialTheme.typography.bodySmall
+            )
+        }
+        Switch(
+            modifier = Modifier.padding(end = 16.dp), // これがないとスイッチが右端に寄りすぎて見栄えが悪い
+            checked = checked,
+            onCheckedChange = onCheckedChange,
+            enabled = enabled,
+            thumbContent = {
+                Icon(
+                    imageVector = if (checked) Icons.Filled.Check else Icons.Filled.Close,
+                    contentDescription = null,
+                    modifier = Modifier.size(SwitchDefaults.IconSize)
+                )
+            }
+        )
+    }
+}
