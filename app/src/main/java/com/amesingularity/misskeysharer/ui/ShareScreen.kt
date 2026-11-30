@@ -121,7 +121,7 @@ fun ShareScreen(initialText: String, onFinish: () -> Unit) {
                 .padding(padding)
                 .fillMaxSize()
                 // IME表示時はウィンドウを縮めず（adjustNothing）、下部要素はキーボードの下に隠れる
-                .padding(16.dp),
+                .padding(vertical = 16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Text(
@@ -129,7 +129,8 @@ fun ShareScreen(initialText: String, onFinish: () -> Unit) {
                     R.string.post_destination,
                     "@${acc.username ?: "?"}@${acc.instance.removePrefix("https://").removePrefix("http://")}"
                 ),
-                style = MaterialTheme.typography.bodySmall
+                style = MaterialTheme.typography.bodySmall,
+                modifier = Modifier.padding(horizontal = 16.dp)
             )
 
             OutlinedTextField(
@@ -137,7 +138,8 @@ fun ShareScreen(initialText: String, onFinish: () -> Unit) {
                 onValueChange = { text = it },
                 modifier = Modifier
                     .fillMaxWidth()
-                    .weight(1f),
+                    .weight(1f)
+                    .padding(horizontal = 16.dp),
                 label = { Text(stringResource(R.string.note_label)) },
                 supportingText = { if (text.isBlank()) Text(stringResource(R.string.note_required)) },
                 enabled = !posting
@@ -150,12 +152,22 @@ fun ShareScreen(initialText: String, onFinish: () -> Unit) {
             Text(
                 text = pluralStringResource(R.plurals.char_count, charCount, charCount),
                 style = MaterialTheme.typography.bodySmall,
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp),
                 textAlign = TextAlign.End
             )
 
-            Text(stringResource(R.string.visibility_label), style = MaterialTheme.typography.bodyMedium)
-            SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+            Text(
+                stringResource(R.string.visibility_label),
+                style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.padding(horizontal = 16.dp)
+            )
+            SingleChoiceSegmentedButtonRow(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp)
+            ) {
                 visibilityOptions.forEachIndexed { index, (label, value) ->
                     SegmentedButton(
                         selected = visibility == value,
@@ -208,14 +220,18 @@ fun ShareScreen(initialText: String, onFinish: () -> Unit) {
 
             if (posting) {
                 Row(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp),
                     horizontalArrangement = Arrangement.Center
                 ) {
                     CircularProgressIndicator(modifier = Modifier.size(28.dp))
                 }
             } else {
                 Row(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp),
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     TextButton(
