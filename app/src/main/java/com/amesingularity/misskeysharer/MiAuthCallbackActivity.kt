@@ -7,6 +7,7 @@ import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.enableEdgeToEdge
 import androidx.lifecycle.lifecycleScope
+import com.amesingularity.misskeysharer.data.MiAuthCheckResult
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.launch
 
@@ -31,7 +32,7 @@ class MiAuthCallbackActivity : ComponentActivity() {
     private fun handleIntent(intent: Intent?) {
         val container = (application as MisskeySharerApplication).container
         val accountRepository = container.accountRepository
-        val misskeyApi = container.misskeyApi
+        val authRepository = container.authRepository
 
         val data: Uri? = intent?.data
         val session = data?.getQueryParameter("session")
@@ -50,31 +51,47 @@ class MiAuthCallbackActivity : ComponentActivity() {
         }
 
         lifecycleScope.launch {
-            try {
-                val result = misskeyApi.checkMiAuth(instance, session)
-                accountRepository.saveAccount(
-                    instance,
-                    result.token,
-                    result.username
-                )
-                Toast.makeText(this@MiAuthCallbackActivity, getString(R.string.toast_logged_in), Toast.LENGTH_SHORT).show()
+            val result = try {
+                authRepository.completeMiAuth(instance, session)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
                 // 失敗時も設定画面を開き、pendingが残っていれば「認証状況を確認」で再試行できる。
-                // 存在しないセッションは再確認しても成功しないため pending をクリアする
-                if (e is NoSuchSessionException) accountRepository.clearPendingAuth()
+                // NoSuchSessionException の場合は AuthRepository が pending をクリア済み。
                 Toast.makeText(
                     this@MiAuthCallbackActivity,
                     getString(R.string.error_auth_check, errorDetailForDisplay(this@MiAuthCallbackActivity, e)),
                     Toast.LENGTH_LONG
                 ).show()
-            } finally {
                 startActivity(
                     Intent(this@MiAuthCallbackActivity, MainActivity::class.java)
                         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
                 )
                 finish()
+                return@launch
+            }
+
+            when (result) {
+                is MiAuthCheckResult.Success -> {
+                    Toast.makeText(
+                        this@MiAuthCallbackActivity,
+                        getString(R.string.toast_logged_in),
+                        Toast.LENGTH_SHORT
+                    ).show()
+                    startActivity(
+                        Intent(this@MiAuthCallbackActivity, MainActivity::class.java)
+                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+                    )
+                    finish()
+                }
+
+                MiAuthCheckResult.AlreadyProcessing -> {
+                    startActivity(
+                        Intent(this@MiAuthCallbackActivity, MainActivity::class.java)
+                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+                    )
+                    finish()
+                }
             }
         }
     }

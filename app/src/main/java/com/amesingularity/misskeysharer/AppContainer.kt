@@ -2,6 +2,7 @@ package com.amesingularity.misskeysharer
 
 import android.content.Context
 import com.amesingularity.misskeysharer.data.AccountRepository
+import com.amesingularity.misskeysharer.data.AuthRepository
 import com.amesingularity.misskeysharer.data.MisskeyApi
 import com.amesingularity.misskeysharer.data.SettingsRepository
 
@@ -10,4 +11,5 @@ class AppContainer(context: Context) {
     val misskeyApi: MisskeyApi = MisskeyClient
     val accountRepository: AccountRepository = AccountRepository(context)
     val settingsRepository: SettingsRepository = SettingsRepository(context)
+    val authRepository: AuthRepository = AuthRepository(accountRepository, misskeyApi)
 }

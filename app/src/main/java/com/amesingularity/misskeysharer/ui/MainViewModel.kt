@@ -6,9 +6,10 @@ import androidx.lifecycle.viewModelScope
 import com.amesingularity.misskeysharer.Account
 import com.amesingularity.misskeysharer.AppContainer
 import com.amesingularity.misskeysharer.InstanceUrl
-import com.amesingularity.misskeysharer.NoSuchSessionException
 import com.amesingularity.misskeysharer.Visibility
 import com.amesingularity.misskeysharer.data.AccountRepository
+import com.amesingularity.misskeysharer.data.AuthRepository
+import com.amesingularity.misskeysharer.data.MiAuthCheckResult
 import com.amesingularity.misskeysharer.data.MisskeyApi
 import com.amesingularity.misskeysharer.data.SettingsRepository
 import kotlinx.coroutines.channels.Channel
@@ -40,6 +41,7 @@ sealed interface MainUiEvent {
 class MainViewModel(
     private val accountRepository: AccountRepository,
     private val settingsRepository: SettingsRepository,
+    private val authRepository: AuthRepository,
     private val misskeyApi: MisskeyApi,
 ) : ViewModel() {
 
@@ -139,19 +141,22 @@ class MainViewModel(
         _uiState.update { it.copy(checking = true) }
         viewModelScope.launch {
             try {
-                val result = misskeyApi.checkMiAuth(pending.first, pending.second)
-                accountRepository.saveAccount(pending.first, result.token, result.username)
-                _uiState.update {
-                    it.copy(
-                        account = accountRepository.getAccount(),
-                        pendingAuth = accountRepository.getPendingAuth(),
-                    )
+                when (authRepository.completeMiAuth(pending.first, pending.second)) {
+                    is MiAuthCheckResult.Success -> {
+                        _uiState.update {
+                            it.copy(
+                                account = accountRepository.getAccount(),
+                                pendingAuth = accountRepository.getPendingAuth(),
+                            )
+                        }
+                        sendEvent(MainUiEvent.ShowToast(loggedInMessage))
+                    }
+
+                    MiAuthCheckResult.AlreadyProcessing -> Unit
                 }
-                sendEvent(MainUiEvent.ShowToast(loggedInMessage))
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                if (e is NoSuchSessionException) accountRepository.clearPendingAuth()
                 sendEvent(MainUiEvent.ShowToast(String.format(errorFormat, formatError(e))))
             } finally {
                 _uiState.update {
@@ -175,6 +180,7 @@ class MainViewModel(
                 return MainViewModel(
                     accountRepository = container.accountRepository,
                     settingsRepository = container.settingsRepository,
+                    authRepository = container.authRepository,
                     misskeyApi = container.misskeyApi,
                 ) as T
             }
