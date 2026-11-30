@@ -4,6 +4,7 @@ import android.content.ActivityNotFoundException
 import android.content.Intent
 import androidx.core.net.toUri
 import android.widget.Toast
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -133,6 +134,18 @@ fun MainScreen(onAbout: () -> Unit = {}) {
         }
     }
 
+    fun toggleLocalOnly() {
+        val next = !localOnly
+        localOnly = next
+        Prefs.setDefaultLocalOnly(context, next)
+    }
+
+    fun togglePureBlack() {
+        val next = !pureBlack
+        pureBlack = next
+        Prefs.setPureBlackMode(context, next)
+    }
+
     val visibilityOptions = listOf(
         stringResource(R.string.visibility_public) to Prefs.VISIBILITY_PUBLIC,
         stringResource(R.string.visibility_home) to Prefs.VISIBILITY_HOME,
@@ -246,18 +259,24 @@ fun MainScreen(onAbout: () -> Unit = {}) {
 
             // ================= 投稿のデフォルト設定 =================
             Card(modifier = Modifier.fillMaxWidth()) {
-                Column(
-                    modifier = Modifier.padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
+                Column {
                     Text(
                         stringResource(R.string.defaults_title),
                         style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.padding(16.dp)
                     )
 
-                    Text(stringResource(R.string.visibility_label), style = MaterialTheme.typography.bodyMedium)
-                    SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+                    Text(
+                        stringResource(R.string.visibility_label), style = MaterialTheme.typography.bodyMedium,
+                        modifier = Modifier.padding(top = 8.dp, start = 16.dp, end = 16.dp)
+                    )
+
+                    SingleChoiceSegmentedButtonRow(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 12.dp)
+                    ) {
                         visibilityOptions.forEachIndexed { index, (label, value) ->
                             SegmentedButton(
                                 selected = visibility == value,
@@ -276,10 +295,17 @@ fun MainScreen(onAbout: () -> Unit = {}) {
                     }
 
                     Row(
-                        modifier = Modifier.semantics(mergeDescendants = true) {},
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable(onClick = { toggleLocalOnly() })
+                            .semantics(mergeDescendants = true) {},
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Column(modifier = Modifier.weight(1f)) {
+                        Column(
+                            modifier = Modifier
+                                .weight(1f)
+                                .padding(16.dp)
+                        ) {
                             Text(stringResource(R.string.local_only_label), style = MaterialTheme.typography.bodyMedium)
                             Text(
                                 stringResource(R.string.local_only_sub),
@@ -287,11 +313,9 @@ fun MainScreen(onAbout: () -> Unit = {}) {
                             )
                         }
                         Switch(
+                            modifier = Modifier.padding(end = 16.dp), // これがないとスイッチが右端に寄りすぎて見栄えが悪い
                             checked = localOnly,
-                            onCheckedChange = {
-                                localOnly = it
-                                Prefs.setDefaultLocalOnly(context, it)
-                            },
+                            onCheckedChange = { toggleLocalOnly() },
                             thumbContent = {
                                 Icon(
                                     imageVector = if (localOnly) Icons.Filled.Check else Icons.Filled.Close,
@@ -331,30 +355,32 @@ fun MainScreen(onAbout: () -> Unit = {}) {
             }
 
             // ================= 外観 =================
+            Text(
+                stringResource(R.string.appearance_title),
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.padding(16.dp)
+            )
             Card(modifier = Modifier.fillMaxWidth()) {
-                Column(
-                    modifier = Modifier.padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    Text(
-                        stringResource(R.string.appearance_title),
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold
-                    )
-
+                Column {
                     Row(
-                        modifier = Modifier.semantics(mergeDescendants = true) {},
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable(onClick = { togglePureBlack() })
+                            .semantics(mergeDescendants = true) {}
+                            .padding(horizontal = 16.dp, vertical = 12.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
-                            Text(stringResource(R.string.pure_black_label), style = MaterialTheme.typography.bodyMedium)
+                            Text(
+                                stringResource(R.string.pure_black_label),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
                         }
                         Switch(
                             checked = pureBlack,
-                            onCheckedChange = {
-                                pureBlack = it
-                                Prefs.setPureBlackMode(context, it)
-                            },
+                            onCheckedChange = { togglePureBlack() },
                             thumbContent = {
                                 Icon(
                                     imageVector = if (pureBlack) Icons.Filled.Check else Icons.Filled.Close,

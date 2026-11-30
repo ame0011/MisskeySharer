@@ -3,6 +3,7 @@ package com.amesingularity.misskeysharer.ui
 import android.content.Intent
 import android.widget.Toast
 import androidx.activity.ComponentActivity
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -170,10 +171,20 @@ fun ShareScreen(initialText: String, onFinish: () -> Unit) {
             }
 
             Row(
-                modifier = Modifier.semantics(mergeDescendants = true) {},
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable(
+                        onClick = { localOnly = !localOnly },
+                        enabled = !posting
+                    )
+                    .semantics(mergeDescendants = true) {},
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Column(modifier = Modifier.weight(1f)) {
+                Column(
+                    modifier = Modifier
+                        .weight(1f)
+                        .padding(16.dp)
+                        ) {
                     Text(stringResource(R.string.local_only_label), style = MaterialTheme.typography.bodyMedium)
                     Text(
                         stringResource(R.string.local_only_sub),
@@ -181,6 +192,7 @@ fun ShareScreen(initialText: String, onFinish: () -> Unit) {
                     )
                 }
                 Switch(
+                    modifier = Modifier.padding(end = 16.dp), // これがないとスイッチが右端に寄りすぎて見栄えが悪い
                     checked = localOnly,
                     onCheckedChange = { localOnly = it },
                     enabled = !posting,
