@@ -2,7 +2,6 @@ package com.amesingularity.misskeysharer.ui
 
 import android.content.ActivityNotFoundException
 import android.content.Intent
-import androidx.core.net.toUri
 import android.widget.Toast
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -38,12 +37,11 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -51,39 +49,25 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.amesingularity.misskeysharer.InstanceUrl
+import androidx.core.net.toUri
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.amesingularity.misskeysharer.MisskeySharerApplication
-import com.amesingularity.misskeysharer.NoSuchSessionException
 import com.amesingularity.misskeysharer.R
 import com.amesingularity.misskeysharer.errorDetailForDisplay
-import kotlin.coroutines.cancellation.CancellationException
-import kotlinx.coroutines.launch
-import java.util.UUID
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MainScreen(onAbout: () -> Unit = {}) {
     val context = LocalContext.current
-    val scope = rememberCoroutineScope()
     val container = remember(context) {
         (context.applicationContext as MisskeySharerApplication).container
     }
-    val accountRepository = container.accountRepository
-    val settingsRepository = container.settingsRepository
-    val misskeyApi = container.misskeyApi
-
-    var account by remember { mutableStateOf(accountRepository.getAccount()) }
-    var pending by remember { mutableStateOf(accountRepository.getPendingAuth()) }
-    var instanceInput by rememberSaveable {
-        mutableStateOf(account?.instance ?: "https://misskey.io")
-    }
-    var checking by remember { mutableStateOf(false) }
-    var visibility by rememberSaveable(stateSaver = visibilitySaver()) {
-        mutableStateOf(settingsRepository.defaultVisibility())
-    }
-    var localOnly by rememberSaveable { mutableStateOf(settingsRepository.defaultLocalOnly()) }
-    var pureBlack by rememberSaveable { mutableStateOf(settingsRepository.pureBlackMode()) }
-    var showClearConfirm by remember { mutableStateOf(false) }
+    val mainViewModel: MainViewModel = viewModel(factory = MainViewModel.Factory(container))
+    val uiState by mainViewModel.uiState.collectAsState()
+    val lifecycleOwner = LocalLifecycleOwner.current
 
     // 通知・エラー文言は合成中に取得しておく（locale 変更時に再計算され、LocaleContext の警告を回避）
     val toastInstanceUrlRequired = stringResource(R.string.toast_instance_url_required)
@@ -92,60 +76,30 @@ fun MainScreen(onAbout: () -> Unit = {}) {
     val toastLoggedIn = stringResource(R.string.toast_logged_in)
     val errorAuthCheckFormat = stringResource(R.string.error_auth_check)
 
-    fun toast(message: String) {
-        Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
-    }
+    LaunchedEffect(mainViewModel) {
+        mainViewModel.events.collect { event ->
+            when (event) {
+                is MainUiEvent.ShowToast -> {
+                    Toast.makeText(context, event.message, Toast.LENGTH_SHORT).show()
+                }
 
-    fun startAuth() {
-        if (instanceInput.isBlank()) {
-            toast(toastInstanceUrlRequired)
-            return
-        }
-        if (!InstanceUrl.isValid(instanceInput)) {
-            toast(toastInstanceUrlInvalid)
-            return
-        }
-        val instance = InstanceUrl.normalize(instanceInput)
-        val session = UUID.randomUUID().toString()
-        accountRepository.setPendingAuth(instance, session)
-        pending = accountRepository.getPendingAuth()
-        try {
-            context.startActivity(
-                Intent(Intent.ACTION_VIEW, misskeyApi.miAuthUrl(instance, session).toUri())
-            )
-        } catch (e: ActivityNotFoundException) {
-            accountRepository.clearPendingAuth()
-            pending = null
-            toast(toastBrowserNotFound)
-        }
-    }
-
-    fun checkAuth() {
-        val p = pending ?: return
-        checking = true
-        scope.launch {
-            try {
-                val result = misskeyApi.checkMiAuth(p.first, p.second)
-                accountRepository.saveAccount(p.first, result.token, result.username)
-                account = accountRepository.getAccount()
-                toast(toastLoggedIn)
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                // 存在しないセッションは再確認しても成功しないので pending をクリアしておく
-                if (e is NoSuchSessionException) accountRepository.clearPendingAuth()
-                toast(String.format(errorAuthCheckFormat, errorDetailForDisplay(context, e)))
-            } finally {
-                checking = false
-                pending = accountRepository.getPendingAuth()
+                is MainUiEvent.OpenBrowser -> {
+                    try {
+                        context.startActivity(Intent(Intent.ACTION_VIEW, event.url.toUri()))
+                    } catch (e: ActivityNotFoundException) {
+                        mainViewModel.onBrowserLaunchFailed(toastBrowserNotFound)
+                    }
+                }
             }
         }
     }
 
-    fun togglePureBlack() {
-        val next = !pureBlack
-        pureBlack = next
-        settingsRepository.setPureBlackMode(next)
+    DisposableEffect(lifecycleOwner, mainViewModel) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) mainViewModel.refresh()
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
 
     Scaffold(
@@ -185,50 +139,59 @@ fun MainScreen(onAbout: () -> Unit = {}) {
                         fontWeight = FontWeight.Bold
                     )
 
-                    val acc = account
+                    val acc = uiState.account
                     if (acc == null) {
                         Text(
                             stringResource(R.string.account_not_connected),
                             style = MaterialTheme.typography.bodyMedium
                         )
                         OutlinedTextField(
-                            value = instanceInput,
-                            onValueChange = { instanceInput = it },
+                            value = uiState.instanceInput,
+                            onValueChange = mainViewModel::onInstanceInputChange,
                             label = { Text(stringResource(R.string.instance_url_label)) },
                             placeholder = { Text(stringResource(R.string.instance_url_placeholder)) },
                             singleLine = true,
-                            enabled = !checking,
+                            enabled = !uiState.checking,
                             modifier = Modifier.fillMaxWidth()
                         )
                         Button(
-                            onClick = { startAuth() },
-                            enabled = !checking && instanceInput.isNotBlank(),
+                            onClick = {
+                                mainViewModel.startAuth(
+                                    requiredMessage = toastInstanceUrlRequired,
+                                    invalidMessage = toastInstanceUrlInvalid,
+                                    browserNotFoundMessage = toastBrowserNotFound,
+                                )
+                            },
+                            enabled = !uiState.checking && uiState.instanceInput.isNotBlank(),
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Text(stringResource(R.string.auth_button))
                         }
 
-                        if (pending != null) {
+                        if (uiState.pendingAuth != null) {
                             Text(
                                 stringResource(R.string.auth_pending_hint),
                                 style = MaterialTheme.typography.bodySmall
                             )
                             OutlinedButton(
-                                onClick = { checkAuth() },
-                                enabled = !checking,
+                                onClick = {
+                                    mainViewModel.checkAuth(
+                                        loggedInMessage = toastLoggedIn,
+                                        errorFormat = errorAuthCheckFormat,
+                                        formatError = { e -> errorDetailForDisplay(context, e) },
+                                    )
+                                },
+                                enabled = !uiState.checking,
                                 modifier = Modifier.fillMaxWidth()
                             ) {
-                                if (checking) {
+                                if (uiState.checking) {
                                     CircularProgressIndicator(modifier = Modifier.size(18.dp))
                                     Spacer(Modifier.size(8.dp))
                                 }
                                 Text(stringResource(R.string.check_auth_button))
                             }
                             TextButton(
-                                onClick = {
-                                    accountRepository.clearPendingAuth()
-                                    pending = null
-                                },
+                                onClick = mainViewModel::onCancelPendingAuth,
                                 modifier = Modifier.fillMaxWidth()
                             ) {
                                 Text(stringResource(R.string.cancel_auth_button))
@@ -244,7 +207,7 @@ fun MainScreen(onAbout: () -> Unit = {}) {
                             style = MaterialTheme.typography.bodySmall
                         )
                         Button(
-                            onClick = { showClearConfirm = true },
+                            onClick = mainViewModel::onShowClearConfirm,
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Text(stringResource(R.string.unlink_button))
@@ -269,20 +232,14 @@ fun MainScreen(onAbout: () -> Unit = {}) {
                     )
 
                     VisibilitySegmentedRow(
-                        selected = visibility,
-                        onSelected = { value ->
-                            visibility = value
-                            settingsRepository.setDefaultVisibility(value)
-                        },
+                        selected = uiState.visibility,
+                        onSelected = mainViewModel::onVisibilityChange,
                         modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)
                     )
 
                     LocalOnlyToggleRow(
-                        checked = localOnly,
-                        onCheckedChange = { next ->
-                            localOnly = next
-                            settingsRepository.setDefaultLocalOnly(next)
-                        }
+                        checked = uiState.localOnly,
+                        onCheckedChange = mainViewModel::onLocalOnlyChange,
                     )
                 }
             }
@@ -325,7 +282,7 @@ fun MainScreen(onAbout: () -> Unit = {}) {
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clickable(onClick = { togglePureBlack() })
+                            .clickable(onClick = { mainViewModel.onPureBlackChange(!uiState.pureBlack) })
                             .semantics(mergeDescendants = true) {}
                             .padding(horizontal = 16.dp, vertical = 12.dp),
                         verticalAlignment = Alignment.CenterVertically
@@ -338,11 +295,11 @@ fun MainScreen(onAbout: () -> Unit = {}) {
                             )
                         }
                         Switch(
-                            checked = pureBlack,
-                            onCheckedChange = { togglePureBlack() },
+                            checked = uiState.pureBlack,
+                            onCheckedChange = mainViewModel::onPureBlackChange,
                             thumbContent = {
                                 Icon(
-                                    imageVector = if (pureBlack) Icons.Filled.Check else Icons.Filled.Close,
+                                    imageVector = if (uiState.pureBlack) Icons.Filled.Check else Icons.Filled.Close,
                                     contentDescription = null,
                                     modifier = Modifier.size(SwitchDefaults.IconSize)
                                 )
@@ -356,19 +313,13 @@ fun MainScreen(onAbout: () -> Unit = {}) {
         }
     }
 
-    if (showClearConfirm) {
+    if (uiState.showClearConfirm) {
         AlertDialog(
-            onDismissRequest = { showClearConfirm = false },
+            onDismissRequest = mainViewModel::onDismissClearConfirm,
             title = { Text(stringResource(R.string.unlink_dialog_title)) },
             text = { Text(stringResource(R.string.unlink_dialog_text)) },
             confirmButton = {
-                TextButton(
-                    onClick = {
-                        accountRepository.clearAccount()
-                        account = null
-                        showClearConfirm = false
-                    }
-                ) {
+                TextButton(onClick = mainViewModel::onClearAccount) {
                     Text(
                         stringResource(R.string.unlink_confirm),
                         color = MaterialTheme.colorScheme.error
@@ -376,7 +327,7 @@ fun MainScreen(onAbout: () -> Unit = {}) {
                 }
             },
             dismissButton = {
-                TextButton(onClick = { showClearConfirm = false }) {
+                TextButton(onClick = mainViewModel::onDismissClearConfirm) {
                     Text(stringResource(R.string.cancel))
                 }
             }

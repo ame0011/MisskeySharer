@@ -1,0 +1,184 @@
+package com.amesingularity.misskeysharer.ui
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.viewModelScope
+import com.amesingularity.misskeysharer.Account
+import com.amesingularity.misskeysharer.AppContainer
+import com.amesingularity.misskeysharer.InstanceUrl
+import com.amesingularity.misskeysharer.NoSuchSessionException
+import com.amesingularity.misskeysharer.Visibility
+import com.amesingularity.misskeysharer.data.AccountRepository
+import com.amesingularity.misskeysharer.data.MisskeyApi
+import com.amesingularity.misskeysharer.data.SettingsRepository
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import java.util.UUID
+import kotlin.coroutines.cancellation.CancellationException
+
+data class MainUiState(
+    val account: Account? = null,
+    val pendingAuth: Pair<String, String>? = null,
+    val instanceInput: String = "https://misskey.io",
+    val checking: Boolean = false,
+    val visibility: Visibility = Visibility.HOME,
+    val localOnly: Boolean = false,
+    val pureBlack: Boolean = false,
+    val showClearConfirm: Boolean = false,
+)
+
+sealed interface MainUiEvent {
+    data class ShowToast(val message: String) : MainUiEvent
+    data class OpenBrowser(val url: String) : MainUiEvent
+}
+
+class MainViewModel(
+    private val accountRepository: AccountRepository,
+    private val settingsRepository: SettingsRepository,
+    private val misskeyApi: MisskeyApi,
+) : ViewModel() {
+
+    private val _uiState = MutableStateFlow(loadState())
+    val uiState: StateFlow<MainUiState> = _uiState.asStateFlow()
+
+    private val _events = Channel<MainUiEvent>(Channel.BUFFERED)
+    val events = _events.receiveAsFlow()
+
+    private fun loadState(): MainUiState {
+        val account = accountRepository.getAccount()
+        return MainUiState(
+            account = account,
+            pendingAuth = accountRepository.getPendingAuth(),
+            instanceInput = account?.instance ?: "https://misskey.io",
+            visibility = settingsRepository.defaultVisibility(),
+            localOnly = settingsRepository.defaultLocalOnly(),
+            pureBlack = settingsRepository.pureBlackMode(),
+        )
+    }
+
+    fun refresh() {
+        val account = accountRepository.getAccount()
+        _uiState.update {
+            it.copy(
+                account = account,
+                pendingAuth = accountRepository.getPendingAuth(),
+                visibility = settingsRepository.defaultVisibility(),
+                localOnly = settingsRepository.defaultLocalOnly(),
+                pureBlack = settingsRepository.pureBlackMode(),
+            )
+        }
+    }
+
+    fun onInstanceInputChange(value: String) {
+        _uiState.update { it.copy(instanceInput = value) }
+    }
+
+    fun onVisibilityChange(value: Visibility) {
+        settingsRepository.setDefaultVisibility(value)
+        _uiState.update { it.copy(visibility = value) }
+    }
+
+    fun onLocalOnlyChange(value: Boolean) {
+        settingsRepository.setDefaultLocalOnly(value)
+        _uiState.update { it.copy(localOnly = value) }
+    }
+
+    fun onPureBlackChange(value: Boolean) {
+        settingsRepository.setPureBlackMode(value)
+        _uiState.update { it.copy(pureBlack = value) }
+    }
+
+    fun onShowClearConfirm() {
+        _uiState.update { it.copy(showClearConfirm = true) }
+    }
+
+    fun onDismissClearConfirm() {
+        _uiState.update { it.copy(showClearConfirm = false) }
+    }
+
+    fun onClearAccount() {
+        accountRepository.clearAccount()
+        _uiState.update { it.copy(account = null, showClearConfirm = false) }
+    }
+
+    fun onCancelPendingAuth() {
+        accountRepository.clearPendingAuth()
+        _uiState.update { it.copy(pendingAuth = null) }
+    }
+
+    fun startAuth(requiredMessage: String, invalidMessage: String, browserNotFoundMessage: String) {
+        val input = _uiState.value.instanceInput
+        if (input.isBlank()) {
+            sendEvent(MainUiEvent.ShowToast(requiredMessage))
+            return
+        }
+        if (!InstanceUrl.isValid(input)) {
+            sendEvent(MainUiEvent.ShowToast(invalidMessage))
+            return
+        }
+        val instance = InstanceUrl.normalize(input)
+        val session = UUID.randomUUID().toString()
+        accountRepository.setPendingAuth(instance, session)
+        _uiState.update { it.copy(pendingAuth = accountRepository.getPendingAuth()) }
+        sendEvent(MainUiEvent.OpenBrowser(misskeyApi.miAuthUrl(instance, session)))
+    }
+
+    fun onBrowserLaunchFailed(browserNotFoundMessage: String) {
+        accountRepository.clearPendingAuth()
+        _uiState.update { it.copy(pendingAuth = null) }
+        sendEvent(MainUiEvent.ShowToast(browserNotFoundMessage))
+    }
+
+    fun checkAuth(loggedInMessage: String, errorFormat: String, formatError: (Throwable) -> String) {
+        val pending = _uiState.value.pendingAuth ?: return
+        _uiState.update { it.copy(checking = true) }
+        viewModelScope.launch {
+            try {
+                val result = misskeyApi.checkMiAuth(pending.first, pending.second)
+                accountRepository.saveAccount(pending.first, result.token, result.username)
+                _uiState.update {
+                    it.copy(
+                        account = accountRepository.getAccount(),
+                        pendingAuth = accountRepository.getPendingAuth(),
+                    )
+                }
+                sendEvent(MainUiEvent.ShowToast(loggedInMessage))
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                if (e is NoSuchSessionException) accountRepository.clearPendingAuth()
+                sendEvent(MainUiEvent.ShowToast(String.format(errorFormat, formatError(e))))
+            } finally {
+                _uiState.update {
+                    it.copy(
+                        checking = false,
+                        pendingAuth = accountRepository.getPendingAuth(),
+                    )
+                }
+            }
+        }
+    }
+
+    private fun sendEvent(event: MainUiEvent) {
+        viewModelScope.launch { _events.send(event) }
+    }
+
+    class Factory(private val container: AppContainer) : ViewModelProvider.Factory {
+        @Suppress("UNCHECKED_CAST")
+        override fun <T : ViewModel> create(modelClass: Class<T>): T {
+            if (modelClass.isAssignableFrom(MainViewModel::class.java)) {
+                return MainViewModel(
+                    accountRepository = container.accountRepository,
+                    settingsRepository = container.settingsRepository,
+                    misskeyApi = container.misskeyApi,
+                ) as T
+            }
+            throw IllegalArgumentException("Unknown ViewModel class: ${modelClass.name}")
+        }
+    }
+}
