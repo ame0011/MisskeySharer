@@ -2,6 +2,7 @@ package com.amesingularity.misskeysharer
 
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import com.amesingularity.misskeysharer.data.MisskeyApi
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -31,7 +32,7 @@ data class MiAuthResult(
 )
 
 /** Misskey API クライアント (MiAuth確認 / ノート作成) */
-object MisskeyClient {
+object MisskeyClient : MisskeyApi {
 
     private const val APP_NAME = "Misskey Sharer"
     private const val CALLBACK_URL = "misskeysharer://miauth"
@@ -49,7 +50,7 @@ object MisskeyClient {
      * ブラウザで「許可する」を押すと misskeysharer://miauth に
      * ?session=<uuid>&instance=<instance> 付きでリダイレクトされる。
      */
-    fun miAuthUrl(instance: String, session: String): String {
+    override fun miAuthUrl(instance: String, session: String): String {
         val instanceEncoded = URLEncoder.encode(instance, "UTF-8")
         val callback = URLEncoder.encode("$CALLBACK_URL?instance=$instanceEncoded", "UTF-8")
         val name = URLEncoder.encode(APP_NAME, "UTF-8")
@@ -63,7 +64,7 @@ object MisskeyClient {
      * - セッションが存在しない -> NoSuchSessionException
      * - 通信に失敗した場合 -> NetworkErrorException
      */
-    suspend fun checkMiAuth(instance: String, session: String): MiAuthResult =
+    override suspend fun checkMiAuth(instance: String, session: String): MiAuthResult =
         withContext(Dispatchers.IO) {
             val request = Request.Builder()
                 .url("$instance/api/miauth/$session/check")
@@ -127,7 +128,7 @@ object MisskeyClient {
      * ここでパース失敗を例外にすると、サーバー側で投稿済みなのに失敗と表示され、
      * 再投稿による重複の原因になる。
      */
-    suspend fun createNote(
+    override suspend fun createNote(
         instance: String,
         token: String,
         text: String,
