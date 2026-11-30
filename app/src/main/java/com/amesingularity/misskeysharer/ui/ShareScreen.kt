@@ -48,6 +48,7 @@ import com.amesingularity.misskeysharer.MisskeyClient
 import com.amesingularity.misskeysharer.Prefs
 import com.amesingularity.misskeysharer.R
 import com.amesingularity.misskeysharer.errorDetailForDisplay
+import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -87,6 +88,8 @@ fun ShareScreen(initialText: String, onFinish: () -> Unit) {
                 haptic.performHapticFeedback(HapticFeedbackType.Confirm)
                 Toast.makeText(context, toastPosted, Toast.LENGTH_SHORT).show()
                 onFinish()
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 posting = false
                 // MainActivity と同じく、エラーも Toast で表示する（通知手段を統一）

@@ -7,6 +7,7 @@ import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.enableEdgeToEdge
 import androidx.lifecycle.lifecycleScope
+import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.launch
 
 /**
@@ -54,6 +55,8 @@ class MiAuthCallbackActivity : ComponentActivity() {
                     result.username
                 )
                 Toast.makeText(this@MiAuthCallbackActivity, getString(R.string.toast_logged_in), Toast.LENGTH_SHORT).show()
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 // 失敗時も設定画面を開き、pendingが残っていれば「認証状況を確認」で再試行できる。
                 // 存在しないセッションは再確認しても成功しないため pending をクリアする

@@ -56,6 +56,7 @@ import com.amesingularity.misskeysharer.NoSuchSessionException
 import com.amesingularity.misskeysharer.Prefs
 import com.amesingularity.misskeysharer.R
 import com.amesingularity.misskeysharer.errorDetailForDisplay
+import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.launch
 import java.util.UUID
 
@@ -120,6 +121,8 @@ fun MainScreen(onAbout: () -> Unit = {}) {
                 Prefs.saveAccount(context, p.first, result.token, result.username)
                 account = Prefs.account(context)
                 toast(toastLoggedIn)
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 // 存在しないセッションは再確認しても成功しないので pending をクリアしておく
                 if (e is NoSuchSessionException) Prefs.clearPendingAuth(context)

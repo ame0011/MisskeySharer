@@ -9,9 +9,10 @@ import okhttp3.RequestBody.Companion.toRequestBody
 import org.json.JSONObject
 import java.net.URLEncoder
 import java.util.concurrent.TimeUnit
+import kotlin.coroutines.cancellation.CancellationException
 
 /** Misskey API由来のエラー。message はサーバー由来の文言であり、表示時は原文をそのまま使う。 */
-open class MisskeyException(message: String) : Exception(message)
+open class MisskeyException(message: String, cause: Throwable? = null) : Exception(message, cause)
 
 /** MiAuthセッションがまだ承認されていない（表示文言はUI側で R.string.error_not_authorized から選択する） */
 class NotAuthorizedException : MisskeyException("not authorized")
@@ -20,7 +21,8 @@ class NotAuthorizedException : MisskeyException("not authorized")
 class NoSuchSessionException(message: String) : MisskeyException(message)
 
 /** 通信の失敗。detail は技術的な原因の原文（英語等）であり、表示文言はUI側で R.string.error_network から選択する。 */
-class NetworkErrorException(val detail: String?) : MisskeyException(detail ?: "network error")
+class NetworkErrorException(val detail: String?, cause: Throwable? = null) :
+    MisskeyException(detail ?: "network error", cause)
 
 /** MiAuth check の結果 */
 data class MiAuthResult(
@@ -72,10 +74,12 @@ object MisskeyClient {
                 http.newCall(request).execute().use { response ->
                     parseCheckResponse(response.code, response.body.string())
                 }
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: MisskeyException) {
                 throw e
             } catch (e: Exception) {
-                throw NetworkErrorException(e.message)
+                throw NetworkErrorException(e.message, e)
             }
         }
 
@@ -149,10 +153,12 @@ object MisskeyClient {
                     throw MisskeyException(parseApiError(body, response.code))
                 }
             }
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: MisskeyException) {
             throw e
         } catch (e: Exception) {
-            throw NetworkErrorException(e.message)
+            throw NetworkErrorException(e.message, e)
         }
     }
 
