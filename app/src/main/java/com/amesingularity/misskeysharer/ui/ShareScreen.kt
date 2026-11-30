@@ -169,7 +169,8 @@ fun ShareScreen(initialText: String, onFinish: () -> Unit) {
                 VisibilitySegmentedRow(
                     selected = uiState.visibility,
                     onSelected = shareViewModel::onVisibilityChange,
-                    modifier = Modifier.padding(horizontal = 16.dp)
+                    modifier = Modifier.padding(horizontal = 16.dp),
+                    enabled = !uiState.posting
                 )
 
                 LocalOnlyToggleRow(
