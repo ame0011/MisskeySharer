@@ -5,14 +5,18 @@ import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material3.Button
@@ -105,102 +109,115 @@ fun ShareScreen(initialText: String, onFinish: () -> Unit) {
     Scaffold(
         topBar = { TopAppBar(title = { Text(stringResource(R.string.share_to)) }) }
     ) { padding ->
-        Column(
+        BoxWithConstraints(
             modifier = Modifier
                 .padding(padding)
                 .fillMaxSize()
-                // IME表示時はウィンドウを縮めず(adjustNothing)、下部要素はキーボードの下に隠れる。
-                // adjustResizeだとキーボード表示時にテキストフィールドが縮んで内容が非常に読みにくくなってしまうため。
-                .padding(vertical = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Text(
-                text = stringResource(R.string.post_destination, accountHandle(acc.username, acc.instance)),
-                style = MaterialTheme.typography.bodySmall,
-                modifier = Modifier.padding(horizontal = 16.dp)
-            )
+            // 横画面など高さが足りない場合はスクロール可能にし、ボタンが画面外に押し出されるのを防ぐ
+            val compactHeight = maxHeight < 480.dp
+            val scrollState = rememberScrollState()
 
-            OutlinedTextField(
-                value = uiState.text,
-                onValueChange = shareViewModel::onTextChange,
+            Column(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .weight(1f)
-                    .padding(horizontal = 16.dp),
-                label = { Text(stringResource(R.string.note_label)) },
-                supportingText = { if (uiState.text.isBlank()) Text(stringResource(R.string.note_required)) },
-                enabled = !uiState.posting
-            )
+                    .fillMaxSize()
+                    .then(if (compactHeight) Modifier.verticalScroll(scrollState) else Modifier)
+                    // IME表示時はウィンドウを縮めず(adjustNothing)、下部要素はキーボードの下に隠れる。
+                    // adjustResizeだとキーボード表示時にテキストフィールドが縮んで内容が非常に読みにくくなってしまうため。
+                    .padding(vertical = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Text(
+                    text = stringResource(R.string.post_destination, accountHandle(acc.username, acc.instance)),
+                    style = MaterialTheme.typography.bodySmall,
+                    modifier = Modifier.padding(horizontal = 16.dp)
+                )
 
-            // Misskey サーバーはUnicodeコードポイントで数える（サロゲートペアを1文字）。
-            // 投稿時はtrimされるため、そのままの長さではなくtrim後の長さで表示する。
-            val submittedText = uiState.text.trim()
-            val charCount = submittedText.codePointCount(0, submittedText.length)
-            Text(
-                text = pluralStringResource(R.plurals.char_count, charCount, charCount),
-                style = MaterialTheme.typography.bodySmall,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp),
-                textAlign = TextAlign.End
-            )
-
-            Text(
-                stringResource(R.string.visibility_label),
-                style = MaterialTheme.typography.bodyMedium,
-                modifier = Modifier.padding(horizontal = 16.dp)
-            )
-            VisibilitySegmentedRow(
-                selected = uiState.visibility,
-                onSelected = shareViewModel::onVisibilityChange,
-                modifier = Modifier.padding(horizontal = 16.dp)
-            )
-
-            LocalOnlyToggleRow(
-                checked = uiState.localOnly,
-                onCheckedChange = shareViewModel::onLocalOnlyChange,
-                enabled = !uiState.posting
-            )
-
-            if (uiState.posting) {
-                Row(
+                OutlinedTextField(
+                    value = uiState.text,
+                    onValueChange = shareViewModel::onTextChange,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 16.dp),
-                    horizontalArrangement = Arrangement.Center
-                ) {
-                    CircularProgressIndicator(modifier = Modifier.size(28.dp))
-                }
-            } else {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    TextButton(
-                        onClick = onFinish,
-                        modifier = Modifier.weight(1f)
-                    ) {
-                        Text(stringResource(R.string.cancel))
-                    }
-                    Button(
-                        onClick = {
-                            shareViewModel.post(
-                                errorFormat = errorPostFailedFormat,
-                                formatError = { e -> errorDetailForDisplay(context, e) },
-                            )
-                        },
-                        modifier = Modifier.weight(1f),
-                        enabled = uiState.text.isNotBlank(),
-                        contentPadding = ButtonDefaults.ButtonWithIconContentPadding
-                    ) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.Send,
-                            contentDescription = null
+                        .then(
+                            if (compactHeight) Modifier.heightIn(min = 120.dp)
+                            else Modifier.weight(1f)
                         )
-                        Spacer(Modifier.size(ButtonDefaults.IconSpacing))
-                        Text(stringResource(R.string.post_button))
+                        .padding(horizontal = 16.dp),
+                    label = { Text(stringResource(R.string.note_label)) },
+                    supportingText = { if (uiState.text.isBlank()) Text(stringResource(R.string.note_required)) },
+                    enabled = !uiState.posting
+                )
+
+                // Misskey サーバーはUnicodeコードポイントで数える（サロゲートペアを1文字）。
+                // 投稿時はtrimされるため、そのままの長さではなくtrim後の長さで表示する。
+                val submittedText = uiState.text.trim()
+                val charCount = submittedText.codePointCount(0, submittedText.length)
+                Text(
+                    text = pluralStringResource(R.plurals.char_count, charCount, charCount),
+                    style = MaterialTheme.typography.bodySmall,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp),
+                    textAlign = TextAlign.End
+                )
+
+                Text(
+                    stringResource(R.string.visibility_label),
+                    style = MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier.padding(horizontal = 16.dp)
+                )
+                VisibilitySegmentedRow(
+                    selected = uiState.visibility,
+                    onSelected = shareViewModel::onVisibilityChange,
+                    modifier = Modifier.padding(horizontal = 16.dp)
+                )
+
+                LocalOnlyToggleRow(
+                    checked = uiState.localOnly,
+                    onCheckedChange = shareViewModel::onLocalOnlyChange,
+                    enabled = !uiState.posting
+                )
+
+                if (uiState.posting) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp),
+                        horizontalArrangement = Arrangement.Center
+                    ) {
+                        CircularProgressIndicator(modifier = Modifier.size(28.dp))
+                    }
+                } else {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        TextButton(
+                            onClick = onFinish,
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Text(stringResource(R.string.cancel))
+                        }
+                        Button(
+                            onClick = {
+                                shareViewModel.post(
+                                    errorFormat = errorPostFailedFormat,
+                                    formatError = { e -> errorDetailForDisplay(context, e) },
+                                )
+                            },
+                            modifier = Modifier.weight(1f),
+                            enabled = uiState.text.isNotBlank(),
+                            contentPadding = ButtonDefaults.ButtonWithIconContentPadding
+                        ) {
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Filled.Send,
+                                contentDescription = null
+                            )
+                            Spacer(Modifier.size(ButtonDefaults.IconSpacing))
+                            Text(stringResource(R.string.post_button))
+                        }
                     }
                 }
             }
