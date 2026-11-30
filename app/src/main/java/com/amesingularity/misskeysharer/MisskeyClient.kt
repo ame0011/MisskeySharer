@@ -38,7 +38,7 @@ object MisskeyClient {
 
     private val jsonMediaType = "application/json; charset=utf-8".toMediaType()
 
-    private val http = OkHttpClient.Builder()
+    internal var http: OkHttpClient = OkHttpClient.Builder()
         .connectTimeout(15, TimeUnit.SECONDS)
         .readTimeout(20, TimeUnit.SECONDS)
         .writeTimeout(20, TimeUnit.SECONDS)
