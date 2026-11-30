@@ -51,9 +51,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.amesingularity.misskeysharer.MisskeyClient
+import com.amesingularity.misskeysharer.InstanceUrl
+import com.amesingularity.misskeysharer.MisskeySharerApplication
 import com.amesingularity.misskeysharer.NoSuchSessionException
-import com.amesingularity.misskeysharer.Prefs
 import com.amesingularity.misskeysharer.R
 import com.amesingularity.misskeysharer.errorDetailForDisplay
 import kotlin.coroutines.cancellation.CancellationException
@@ -65,18 +65,24 @@ import java.util.UUID
 fun MainScreen(onAbout: () -> Unit = {}) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
+    val container = remember(context) {
+        (context.applicationContext as MisskeySharerApplication).container
+    }
+    val accountRepository = container.accountRepository
+    val settingsRepository = container.settingsRepository
+    val misskeyApi = container.misskeyApi
 
-    var account by remember { mutableStateOf(Prefs.account(context)) }
-    var pending by remember { mutableStateOf(Prefs.pendingAuth(context)) }
+    var account by remember { mutableStateOf(accountRepository.getAccount()) }
+    var pending by remember { mutableStateOf(accountRepository.getPendingAuth()) }
     var instanceInput by rememberSaveable {
         mutableStateOf(account?.instance ?: "https://misskey.io")
     }
     var checking by remember { mutableStateOf(false) }
     var visibility by rememberSaveable(stateSaver = visibilitySaver()) {
-        mutableStateOf(Prefs.defaultVisibility(context))
+        mutableStateOf(settingsRepository.defaultVisibility())
     }
-    var localOnly by rememberSaveable { mutableStateOf(Prefs.defaultLocalOnly(context)) }
-    var pureBlack by rememberSaveable { mutableStateOf(Prefs.pureBlackMode(context)) }
+    var localOnly by rememberSaveable { mutableStateOf(settingsRepository.defaultLocalOnly()) }
+    var pureBlack by rememberSaveable { mutableStateOf(settingsRepository.pureBlackMode()) }
     var showClearConfirm by remember { mutableStateOf(false) }
 
     // 通知・エラー文言は合成中に取得しておく（locale 変更時に再計算され、LocaleContext の警告を回避）
@@ -95,20 +101,20 @@ fun MainScreen(onAbout: () -> Unit = {}) {
             toast(toastInstanceUrlRequired)
             return
         }
-        if (!Prefs.isValidInstanceUrl(instanceInput)) {
+        if (!InstanceUrl.isValid(instanceInput)) {
             toast(toastInstanceUrlInvalid)
             return
         }
-        val instance = Prefs.normalizeInstanceUrl(instanceInput)
+        val instance = InstanceUrl.normalize(instanceInput)
         val session = UUID.randomUUID().toString()
-        Prefs.setPendingAuth(context, instance, session)
-        pending = Prefs.pendingAuth(context)
+        accountRepository.setPendingAuth(instance, session)
+        pending = accountRepository.getPendingAuth()
         try {
             context.startActivity(
-                Intent(Intent.ACTION_VIEW, MisskeyClient.miAuthUrl(instance, session).toUri())
+                Intent(Intent.ACTION_VIEW, misskeyApi.miAuthUrl(instance, session).toUri())
             )
         } catch (e: ActivityNotFoundException) {
-            Prefs.clearPendingAuth(context)
+            accountRepository.clearPendingAuth()
             pending = null
             toast(toastBrowserNotFound)
         }
@@ -119,19 +125,19 @@ fun MainScreen(onAbout: () -> Unit = {}) {
         checking = true
         scope.launch {
             try {
-                val result = MisskeyClient.checkMiAuth(p.first, p.second)
-                Prefs.saveAccount(context, p.first, result.token, result.username)
-                account = Prefs.account(context)
+                val result = misskeyApi.checkMiAuth(p.first, p.second)
+                accountRepository.saveAccount(p.first, result.token, result.username)
+                account = accountRepository.getAccount()
                 toast(toastLoggedIn)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
                 // 存在しないセッションは再確認しても成功しないので pending をクリアしておく
-                if (e is NoSuchSessionException) Prefs.clearPendingAuth(context)
+                if (e is NoSuchSessionException) accountRepository.clearPendingAuth()
                 toast(String.format(errorAuthCheckFormat, errorDetailForDisplay(context, e)))
             } finally {
                 checking = false
-                pending = Prefs.pendingAuth(context)
+                pending = accountRepository.getPendingAuth()
             }
         }
     }
@@ -139,7 +145,7 @@ fun MainScreen(onAbout: () -> Unit = {}) {
     fun togglePureBlack() {
         val next = !pureBlack
         pureBlack = next
-        Prefs.setPureBlackMode(context, next)
+        settingsRepository.setPureBlackMode(next)
     }
 
     Scaffold(
@@ -220,7 +226,7 @@ fun MainScreen(onAbout: () -> Unit = {}) {
                             }
                             TextButton(
                                 onClick = {
-                                    Prefs.clearPendingAuth(context)
+                                    accountRepository.clearPendingAuth()
                                     pending = null
                                 },
                                 modifier = Modifier.fillMaxWidth()
@@ -266,7 +272,7 @@ fun MainScreen(onAbout: () -> Unit = {}) {
                         selected = visibility,
                         onSelected = { value ->
                             visibility = value
-                            Prefs.setDefaultVisibility(context, value)
+                            settingsRepository.setDefaultVisibility(value)
                         },
                         modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)
                     )
@@ -275,7 +281,7 @@ fun MainScreen(onAbout: () -> Unit = {}) {
                         checked = localOnly,
                         onCheckedChange = { next ->
                             localOnly = next
-                            Prefs.setDefaultLocalOnly(context, next)
+                            settingsRepository.setDefaultLocalOnly(next)
                         }
                     )
                 }
@@ -358,7 +364,7 @@ fun MainScreen(onAbout: () -> Unit = {}) {
             confirmButton = {
                 TextButton(
                     onClick = {
-                        Prefs.clearAccount(context)
+                        accountRepository.clearAccount()
                         account = null
                         showClearConfirm = false
                     }

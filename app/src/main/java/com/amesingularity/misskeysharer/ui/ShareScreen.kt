@@ -44,8 +44,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.amesingularity.misskeysharer.MainActivity
-import com.amesingularity.misskeysharer.MisskeyClient
-import com.amesingularity.misskeysharer.Prefs
+import com.amesingularity.misskeysharer.MisskeySharerApplication
 import com.amesingularity.misskeysharer.R
 import com.amesingularity.misskeysharer.errorDetailForDisplay
 import kotlin.coroutines.cancellation.CancellationException
@@ -57,13 +56,19 @@ fun ShareScreen(initialText: String, onFinish: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val haptic = LocalHapticFeedback.current
+    val container = remember(context) {
+        (context.applicationContext as MisskeySharerApplication).container
+    }
+    val accountRepository = container.accountRepository
+    val settingsRepository = container.settingsRepository
+    val misskeyApi = container.misskeyApi
 
-    val account = remember { Prefs.account(context) }
+    val account = remember(accountRepository) { accountRepository.getAccount() }
     var text by rememberSaveable { mutableStateOf(initialText) }
     var visibility by rememberSaveable(stateSaver = visibilitySaver()) {
-        mutableStateOf(Prefs.defaultVisibility(context))
+        mutableStateOf(settingsRepository.defaultVisibility())
     }
-    var localOnly by rememberSaveable { mutableStateOf(Prefs.defaultLocalOnly(context)) }
+    var localOnly by rememberSaveable { mutableStateOf(settingsRepository.defaultLocalOnly()) }
     var posting by remember { mutableStateOf(false) }
 
     // 通知・エラー文言は合成中に取得しておく（locale 変更時に再計算され、LocaleContext の警告を回避）
@@ -80,7 +85,7 @@ fun ShareScreen(initialText: String, onFinish: () -> Unit) {
         posting = true
         scope.launch {
             try {
-                MisskeyClient.createNote(
+                misskeyApi.createNote(
                     instance = acc.instance,
                     token = acc.token,
                     text = text.trim(),
