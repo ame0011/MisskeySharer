@@ -11,10 +11,9 @@ import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
@@ -96,20 +95,14 @@ private val darkScheme = darkColorScheme(
     surfaceContainerHighest = surfaceContainerHighestDark,
 )
 
-/** ピュアブラック設定。SharedPreferences と同期するため、設定画面でトグルを切っても他のアクティビティに即座に反映される */
+/** ピュアブラック設定。DataStore と同期するため、設定画面でトグルを切っても他のアクティビティに即座に反映される */
 @Composable
 private fun rememberPureBlackMode(): Boolean {
     val context = LocalContext.current
     val settingsRepository = remember(context) {
         (context.applicationContext as MisskeySharerApplication).container.settingsRepository
     }
-    var value by remember(settingsRepository) { mutableStateOf(settingsRepository.pureBlackMode()) }
-    DisposableEffect(settingsRepository) {
-        val unregister = settingsRepository.registerPureBlackModeListener {
-            value = settingsRepository.pureBlackMode()
-        }
-        onDispose { unregister() }
-    }
+    val value by settingsRepository.pureBlackModeFlow.collectAsState(initial = false)
     return value
 }
 

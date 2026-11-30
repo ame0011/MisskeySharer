@@ -45,34 +45,33 @@ class MainViewModel(
     private val misskeyApi: MisskeyApi,
 ) : ViewModel() {
 
-    private val _uiState = MutableStateFlow(loadState())
+    private val _uiState = MutableStateFlow(MainUiState())
     val uiState: StateFlow<MainUiState> = _uiState.asStateFlow()
 
     private val _events = Channel<MainUiEvent>(Channel.BUFFERED)
     val events = _events.receiveAsFlow()
 
-    private fun loadState(): MainUiState {
-        val account = accountRepository.getAccount()
-        return MainUiState(
-            account = account,
-            pendingAuth = accountRepository.getPendingAuth(),
-            instanceInput = account?.instance ?: "https://misskey.io",
-            visibility = settingsRepository.defaultVisibility(),
-            localOnly = settingsRepository.defaultLocalOnly(),
-            pureBlack = settingsRepository.pureBlackMode(),
-        )
+    init {
+        refresh()
     }
 
     fun refresh() {
-        val account = accountRepository.getAccount()
-        _uiState.update {
-            it.copy(
-                account = account,
-                pendingAuth = accountRepository.getPendingAuth(),
-                visibility = settingsRepository.defaultVisibility(),
-                localOnly = settingsRepository.defaultLocalOnly(),
-                pureBlack = settingsRepository.pureBlackMode(),
-            )
+        viewModelScope.launch {
+            val account = accountRepository.getAccount()
+            _uiState.update {
+                it.copy(
+                    account = account,
+                    pendingAuth = accountRepository.getPendingAuth(),
+                    instanceInput = if (it.instanceInput == "https://misskey.io") {
+                        account?.instance ?: it.instanceInput
+                    } else {
+                        it.instanceInput
+                    },
+                    visibility = settingsRepository.getDefaultVisibility(),
+                    localOnly = settingsRepository.getDefaultLocalOnly(),
+                    pureBlack = settingsRepository.getPureBlackMode(),
+                )
+            }
         }
     }
 
@@ -81,18 +80,18 @@ class MainViewModel(
     }
 
     fun onVisibilityChange(value: Visibility) {
-        settingsRepository.setDefaultVisibility(value)
         _uiState.update { it.copy(visibility = value) }
+        viewModelScope.launch { settingsRepository.setDefaultVisibility(value) }
     }
 
     fun onLocalOnlyChange(value: Boolean) {
-        settingsRepository.setDefaultLocalOnly(value)
         _uiState.update { it.copy(localOnly = value) }
+        viewModelScope.launch { settingsRepository.setDefaultLocalOnly(value) }
     }
 
     fun onPureBlackChange(value: Boolean) {
-        settingsRepository.setPureBlackMode(value)
         _uiState.update { it.copy(pureBlack = value) }
+        viewModelScope.launch { settingsRepository.setPureBlackMode(value) }
     }
 
     fun onShowClearConfirm() {
@@ -104,13 +103,17 @@ class MainViewModel(
     }
 
     fun onClearAccount() {
-        accountRepository.clearAccount()
-        _uiState.update { it.copy(account = null, showClearConfirm = false) }
+        viewModelScope.launch {
+            accountRepository.clearAccount()
+            _uiState.update { it.copy(account = null, showClearConfirm = false) }
+        }
     }
 
     fun onCancelPendingAuth() {
-        accountRepository.clearPendingAuth()
-        _uiState.update { it.copy(pendingAuth = null) }
+        viewModelScope.launch {
+            accountRepository.clearPendingAuth()
+            _uiState.update { it.copy(pendingAuth = null) }
+        }
     }
 
     fun startAuth(requiredMessage: String, invalidMessage: String, browserNotFoundMessage: String) {
@@ -125,15 +128,19 @@ class MainViewModel(
         }
         val instance = InstanceUrl.normalize(input)
         val session = UUID.randomUUID().toString()
-        accountRepository.setPendingAuth(instance, session)
-        _uiState.update { it.copy(pendingAuth = accountRepository.getPendingAuth()) }
-        sendEvent(MainUiEvent.OpenBrowser(misskeyApi.miAuthUrl(instance, session)))
+        viewModelScope.launch {
+            accountRepository.setPendingAuth(instance, session)
+            _uiState.update { it.copy(pendingAuth = accountRepository.getPendingAuth()) }
+            sendEvent(MainUiEvent.OpenBrowser(misskeyApi.miAuthUrl(instance, session)))
+        }
     }
 
     fun onBrowserLaunchFailed(browserNotFoundMessage: String) {
-        accountRepository.clearPendingAuth()
-        _uiState.update { it.copy(pendingAuth = null) }
-        sendEvent(MainUiEvent.ShowToast(browserNotFoundMessage))
+        viewModelScope.launch {
+            accountRepository.clearPendingAuth()
+            _uiState.update { it.copy(pendingAuth = null) }
+            sendEvent(MainUiEvent.ShowToast(browserNotFoundMessage))
+        }
     }
 
     fun checkAuth(loggedInMessage: String, errorFormat: String, formatError: (Throwable) -> String) {

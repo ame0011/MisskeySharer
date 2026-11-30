@@ -38,18 +38,23 @@ class ShareViewModel(
     initialText: String,
 ) : ViewModel() {
 
-    private val _uiState = MutableStateFlow(
-        ShareUiState(
-            account = accountRepository.getAccount(),
-            text = initialText,
-            visibility = settingsRepository.defaultVisibility(),
-            localOnly = settingsRepository.defaultLocalOnly(),
-        )
-    )
+    private val _uiState = MutableStateFlow(ShareUiState(text = initialText))
     val uiState: StateFlow<ShareUiState> = _uiState.asStateFlow()
 
     private val _events = Channel<ShareUiEvent>(Channel.BUFFERED)
     val events = _events.receiveAsFlow()
+
+    init {
+        viewModelScope.launch {
+            _uiState.update {
+                it.copy(
+                    account = accountRepository.getAccount(),
+                    visibility = settingsRepository.getDefaultVisibility(),
+                    localOnly = settingsRepository.getDefaultLocalOnly(),
+                )
+            }
+        }
+    }
 
     fun onTextChange(value: String) {
         _uiState.update { it.copy(text = value) }

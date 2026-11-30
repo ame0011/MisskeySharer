@@ -37,20 +37,25 @@ class MiAuthCallbackActivity : ComponentActivity() {
         val data: Uri? = intent?.data
         val session = data?.getQueryParameter("session")
         val instanceFromUrl = data?.getQueryParameter("instance")
-        // pending（本アプリが生成したセッションに紐づくinstance）を優先し、
-        // 改変されたディープリンクのinstanceパラメータに過信しない
-        val pending = accountRepository.getPendingAuth()
-        val instance = InstanceUrl.normalize(
-            pending?.first ?: instanceFromUrl.orEmpty()
-        )
-
-        if (session.isNullOrEmpty() || !InstanceUrl.isValid(instance)) {
-            Toast.makeText(this, getString(R.string.error_callback_read_failed), Toast.LENGTH_LONG).show()
-            finish()
-            return
-        }
 
         lifecycleScope.launch {
+            // pending（本アプリが生成したセッションに紐づくinstance）を優先し、
+            // 改変されたディープリンクのinstanceパラメータに過信しない
+            val pending = accountRepository.getPendingAuth()
+            val instance = InstanceUrl.normalize(
+                pending?.first ?: instanceFromUrl.orEmpty()
+            )
+
+            if (session.isNullOrEmpty() || !InstanceUrl.isValid(instance)) {
+                Toast.makeText(
+                    this@MiAuthCallbackActivity,
+                    getString(R.string.error_callback_read_failed),
+                    Toast.LENGTH_LONG
+                ).show()
+                finish()
+                return@launch
+            }
+
             val result = try {
                 authRepository.completeMiAuth(instance, session)
             } catch (e: CancellationException) {
