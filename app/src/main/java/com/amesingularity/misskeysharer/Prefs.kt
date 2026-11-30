@@ -13,10 +13,6 @@ data class Account(
 
 /** SharedPreferences への読み書きをまとめたオブジェクト */
 object Prefs {
-    const val VISIBILITY_PUBLIC = "public"
-    const val VISIBILITY_HOME = "home"
-    const val VISIBILITY_FOLLOWERS = "followers"
-
     private const val FILE = "misskey_sharer_prefs"
     private const val KEY_INSTANCE = "instance"
     private const val KEY_TOKEN = "token"
@@ -82,11 +78,11 @@ object Prefs {
         }
     }
 
-    fun defaultVisibility(context: Context): String =
-        p(context).getString(KEY_DEFAULT_VISIBILITY, VISIBILITY_HOME) ?: VISIBILITY_HOME
+    fun defaultVisibility(context: Context): Visibility =
+        Visibility.fromStoredValue(p(context).getString(KEY_DEFAULT_VISIBILITY, Visibility.HOME.value))
 
-    fun setDefaultVisibility(context: Context, value: String) {
-        p(context).edit { putString(KEY_DEFAULT_VISIBILITY, value) }
+    fun setDefaultVisibility(context: Context, value: Visibility) {
+        p(context).edit { putString(KEY_DEFAULT_VISIBILITY, value.value) }
     }
 
     fun defaultLocalOnly(context: Context): Boolean =

@@ -72,7 +72,9 @@ fun MainScreen(onAbout: () -> Unit = {}) {
         mutableStateOf(account?.instance ?: "https://misskey.io")
     }
     var checking by remember { mutableStateOf(false) }
-    var visibility by rememberSaveable { mutableStateOf(Prefs.defaultVisibility(context)) }
+    var visibility by rememberSaveable(stateSaver = visibilitySaver()) {
+        mutableStateOf(Prefs.defaultVisibility(context))
+    }
     var localOnly by rememberSaveable { mutableStateOf(Prefs.defaultLocalOnly(context)) }
     var pureBlack by rememberSaveable { mutableStateOf(Prefs.pureBlackMode(context)) }
     var showClearConfirm by remember { mutableStateOf(false) }

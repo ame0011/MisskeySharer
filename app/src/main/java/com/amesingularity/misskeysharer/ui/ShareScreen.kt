@@ -60,7 +60,9 @@ fun ShareScreen(initialText: String, onFinish: () -> Unit) {
 
     val account = remember { Prefs.account(context) }
     var text by rememberSaveable { mutableStateOf(initialText) }
-    var visibility by rememberSaveable { mutableStateOf(Prefs.defaultVisibility(context)) }
+    var visibility by rememberSaveable(stateSaver = visibilitySaver()) {
+        mutableStateOf(Prefs.defaultVisibility(context))
+    }
     var localOnly by rememberSaveable { mutableStateOf(Prefs.defaultLocalOnly(context)) }
     var posting by remember { mutableStateOf(false) }
 

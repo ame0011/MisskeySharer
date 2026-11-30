@@ -18,31 +18,35 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.saveable.Saver
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import com.amesingularity.misskeysharer.Prefs
 import com.amesingularity.misskeysharer.R
+import com.amesingularity.misskeysharer.Visibility
 
 /** 投稿先アカウントの表示用ハンドルを組み立てる */
 internal fun accountHandle(username: String?, instance: String): String =
     "@${username ?: "?"}@${instance.removePrefix("https://").removePrefix("http://")}"
 
+internal fun visibilitySaver(): Saver<Visibility, String> =
+    Saver(save = { it.value }, restore = { Visibility.fromStoredValue(it) })
+
 /** 公開範囲の選択肢（ラベル, 値）を返す */
 @Composable
-internal fun visibilityOptions(): List<Pair<String, String>> = listOf(
-    stringResource(R.string.visibility_public) to Prefs.VISIBILITY_PUBLIC,
-    stringResource(R.string.visibility_home) to Prefs.VISIBILITY_HOME,
-    stringResource(R.string.visibility_followers) to Prefs.VISIBILITY_FOLLOWERS
+internal fun visibilityOptions(): List<Pair<String, Visibility>> = listOf(
+    stringResource(R.string.visibility_public) to Visibility.PUBLIC,
+    stringResource(R.string.visibility_home) to Visibility.HOME,
+    stringResource(R.string.visibility_followers) to Visibility.FOLLOWERS
 )
 
 /** 公開範囲の選択行 */
 @Composable
 internal fun VisibilitySegmentedRow(
-    selected: String,
-    onSelected: (String) -> Unit,
+    selected: Visibility,
+    onSelected: (Visibility) -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true
 ) {

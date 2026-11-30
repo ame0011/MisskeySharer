@@ -131,13 +131,13 @@ object MisskeyClient {
         instance: String,
         token: String,
         text: String,
-        visibility: String,
+        visibility: Visibility,
         localOnly: Boolean
     ) = withContext(Dispatchers.IO) {
         val payload = JSONObject().apply {
             put("i", token)
             put("text", text)
-            put("visibility", visibility)
+            put("visibility", visibility.value)
             if (localOnly) put("localOnly", true)
         }
 

@@ -113,7 +113,7 @@ class MisskeyClientHttpTest {
             instance = instanceUrl(),
             token = "token-1",
             text = "hello",
-            visibility = "home",
+            visibility = Visibility.HOME,
             localOnly = true
         )
 
@@ -136,7 +136,7 @@ class MisskeyClientHttpTest {
         )
 
         try {
-            MisskeyClient.createNote(instanceUrl(), "token-1", "hello", "home", false)
+            MisskeyClient.createNote(instanceUrl(), "token-1", "hello", Visibility.HOME, false)
             fail("MisskeyException expected")
         } catch (e: MisskeyException) {
             assertEquals("Character count exceeded", e.message)
@@ -149,7 +149,7 @@ class MisskeyClientHttpTest {
         server.close()
 
         try {
-            MisskeyClient.createNote(instanceUrl(), "token-1", "hello", "home", false)
+            MisskeyClient.createNote(instanceUrl(), "token-1", "hello", Visibility.HOME, false)
             fail("NetworkErrorException expected")
         } catch (e: NetworkErrorException) {
             assertTrue(e.cause is Exception)
