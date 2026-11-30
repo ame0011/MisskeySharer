@@ -109,7 +109,8 @@ fun ShareScreen(initialText: String, onFinish: () -> Unit) {
             modifier = Modifier
                 .padding(padding)
                 .fillMaxSize()
-                // IME表示時はウィンドウを縮めず（adjustNothing）、下部要素はキーボードの下に隠れる
+                // IME表示時はウィンドウを縮めず(adjustNothing)、下部要素はキーボードの下に隠れる。
+                // adjustResizeだとキーボード表示時にテキストフィールドが縮んで内容が非常に読みにくくなってしまうため。
                 .padding(vertical = 16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
