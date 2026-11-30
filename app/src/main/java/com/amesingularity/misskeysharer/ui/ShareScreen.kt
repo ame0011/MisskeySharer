@@ -3,7 +3,6 @@ package com.amesingularity.misskeysharer.ui
 import android.content.Intent
 import android.widget.Toast
 import androidx.activity.ComponentActivity
-
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -27,12 +26,10 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -43,70 +40,49 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.amesingularity.misskeysharer.MainActivity
 import com.amesingularity.misskeysharer.MisskeySharerApplication
 import com.amesingularity.misskeysharer.R
 import com.amesingularity.misskeysharer.errorDetailForDisplay
-import kotlin.coroutines.cancellation.CancellationException
-import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ShareScreen(initialText: String, onFinish: () -> Unit) {
     val context = LocalContext.current
-    val scope = rememberCoroutineScope()
     val haptic = LocalHapticFeedback.current
     val container = remember(context) {
         (context.applicationContext as MisskeySharerApplication).container
     }
-    val accountRepository = container.accountRepository
-    val settingsRepository = container.settingsRepository
-    val misskeyApi = container.misskeyApi
-
-    val account = remember(accountRepository) { accountRepository.getAccount() }
-    var text by rememberSaveable { mutableStateOf(initialText) }
-    var visibility by rememberSaveable(stateSaver = visibilitySaver()) {
-        mutableStateOf(settingsRepository.defaultVisibility())
-    }
-    var localOnly by rememberSaveable { mutableStateOf(settingsRepository.defaultLocalOnly()) }
-    var posting by remember { mutableStateOf(false) }
+    val shareViewModel: ShareViewModel = viewModel(
+        factory = ShareViewModel.Factory(container, initialText)
+    )
+    val uiState by shareViewModel.uiState.collectAsState()
 
     // 通知・エラー文言は合成中に取得しておく（locale 変更時に再計算され、LocaleContext の警告を回避）
     val toastPosted = stringResource(R.string.toast_posted)
     val errorPostFailedFormat = stringResource(R.string.error_post_failed)
 
-    val acc = account
+    LaunchedEffect(shareViewModel) {
+        shareViewModel.events.collect { event ->
+            when (event) {
+                ShareUiEvent.PostSucceeded -> {
+                    haptic.performHapticFeedback(HapticFeedbackType.Confirm)
+                    Toast.makeText(context, toastPosted, Toast.LENGTH_SHORT).show()
+                    onFinish()
+                }
+
+                is ShareUiEvent.ShowError -> {
+                    Toast.makeText(context, event.message, Toast.LENGTH_LONG).show()
+                }
+            }
+        }
+    }
+
+    val acc = uiState.account
     if (acc == null) {
         NoAccountScreen()
         return
-    }
-
-    fun post() {
-        posting = true
-        scope.launch {
-            try {
-                misskeyApi.createNote(
-                    instance = acc.instance,
-                    token = acc.token,
-                    text = text.trim(),
-                    visibility = visibility,
-                    localOnly = localOnly
-                )
-                haptic.performHapticFeedback(HapticFeedbackType.Confirm)
-                Toast.makeText(context, toastPosted, Toast.LENGTH_SHORT).show()
-                onFinish()
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                posting = false
-                // MainActivity と同じく、エラーも Toast で表示する（通知手段を統一）
-                Toast.makeText(
-                    context,
-                    String.format(errorPostFailedFormat, errorDetailForDisplay(context, e)),
-                    Toast.LENGTH_LONG
-                ).show()
-            }
-        }
     }
 
     Scaffold(
@@ -127,20 +103,20 @@ fun ShareScreen(initialText: String, onFinish: () -> Unit) {
             )
 
             OutlinedTextField(
-                value = text,
-                onValueChange = { text = it },
+                value = uiState.text,
+                onValueChange = shareViewModel::onTextChange,
                 modifier = Modifier
                     .fillMaxWidth()
                     .weight(1f)
                     .padding(horizontal = 16.dp),
                 label = { Text(stringResource(R.string.note_label)) },
-                supportingText = { if (text.isBlank()) Text(stringResource(R.string.note_required)) },
-                enabled = !posting
+                supportingText = { if (uiState.text.isBlank()) Text(stringResource(R.string.note_required)) },
+                enabled = !uiState.posting
             )
 
             // Misskey サーバーはUnicodeコードポイントで数える（サロゲートペアを1文字）。
             // 投稿時はtrimされるため、そのままの長さではなくtrim後の長さで表示する。
-            val submittedText = text.trim()
+            val submittedText = uiState.text.trim()
             val charCount = submittedText.codePointCount(0, submittedText.length)
             Text(
                 text = pluralStringResource(R.plurals.char_count, charCount, charCount),
@@ -157,18 +133,18 @@ fun ShareScreen(initialText: String, onFinish: () -> Unit) {
                 modifier = Modifier.padding(horizontal = 16.dp)
             )
             VisibilitySegmentedRow(
-                selected = visibility,
-                onSelected = { visibility = it },
+                selected = uiState.visibility,
+                onSelected = shareViewModel::onVisibilityChange,
                 modifier = Modifier.padding(horizontal = 16.dp)
             )
 
             LocalOnlyToggleRow(
-                checked = localOnly,
-                onCheckedChange = { localOnly = it },
-                enabled = !posting
+                checked = uiState.localOnly,
+                onCheckedChange = shareViewModel::onLocalOnlyChange,
+                enabled = !uiState.posting
             )
 
-            if (posting) {
+            if (uiState.posting) {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -191,9 +167,14 @@ fun ShareScreen(initialText: String, onFinish: () -> Unit) {
                         Text(stringResource(R.string.cancel))
                     }
                     Button(
-                        onClick = { post() },
+                        onClick = {
+                            shareViewModel.post(
+                                errorFormat = errorPostFailedFormat,
+                                formatError = { e -> errorDetailForDisplay(context, e) },
+                            )
+                        },
                         modifier = Modifier.weight(1f),
-                        enabled = text.isNotBlank(),
+                        enabled = uiState.text.isNotBlank(),
                         contentPadding = ButtonDefaults.ButtonWithIconContentPadding
                     ) {
                         Icon(
