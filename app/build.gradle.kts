@@ -79,6 +79,13 @@ android {
     }
 }
 
+// Robolectric はネイティブライブラリを System::load でロードする。
+// JDK 24 以降（JEP 481）では restricted method とみなされ警告になるため、
+// 単体テストの JVM に native access を明示的に有効化する。
+tasks.withType<Test>().configureEach {
+    jvmArgs = jvmArgs + listOf("--enable-native-access=ALL-UNNAMED")
+}
+
 // Compose Preview は各ビルドバリアントでユニットテストが有効であることを要求する
 // （リソース APK に Android XML リソースやテーマをパッケージするため）。
 // AGP 9.x では release バリアントのユニットテストが既定で無効のため、明示的に有効化する。
