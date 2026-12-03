@@ -23,6 +23,7 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -214,8 +215,13 @@ fun MainScreen(onAbout: () -> Unit = {}) {
                             stringResource(R.string.account_connected),
                             style = MaterialTheme.typography.bodySmall
                         )
+                        // 破壊的操作なので error ロールで塗る（error/onError は M3 がコントラストを保証するペア）
                         Button(
                             onClick = mainViewModel::onShowClearConfirm,
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = MaterialTheme.colorScheme.error,
+                                contentColor = MaterialTheme.colorScheme.onError
+                            ),
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Text(stringResource(R.string.unlink_button))
