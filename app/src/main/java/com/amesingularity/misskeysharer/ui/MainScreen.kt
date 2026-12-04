@@ -16,6 +16,8 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
@@ -50,6 +52,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import androidx.lifecycle.Lifecycle
@@ -149,23 +153,34 @@ fun MainScreen(onAbout: () -> Unit = {}) {
                                 stringResource(R.string.account_not_connected),
                                 style = MaterialTheme.typography.bodyMedium
                             )
+                            // 「認証する」ボタンとIMEのDoneアクションで共有する
+                            val onStartAuth = {
+                                if (!uiState.checking) {
+                                    mainViewModel.startAuth(
+                                        requiredMessage = toastInstanceUrlRequired,
+                                        invalidMessage = toastInstanceUrlInvalid,
+                                        browserNotFoundMessage = toastBrowserNotFound,
+                                    )
+                                }
+                            }
                             OutlinedTextField(
                                 value = uiState.instanceInput,
                                 onValueChange = mainViewModel::onInstanceInputChange,
                                 label = { Text(stringResource(R.string.instance_url_label)) },
                                 placeholder = { Text(stringResource(R.string.instance_url_placeholder)) },
                                 singleLine = true,
+                                keyboardOptions = KeyboardOptions(
+                                    keyboardType = KeyboardType.Uri,
+                                    imeAction = ImeAction.Done
+                                ),
+                                keyboardActions = KeyboardActions(
+                                    onDone = { onStartAuth() }
+                                ),
                                 enabled = !uiState.checking,
                                 modifier = Modifier.fillMaxWidth()
                             )
                             Button(
-                                onClick = {
-                                    mainViewModel.startAuth(
-                                        requiredMessage = toastInstanceUrlRequired,
-                                        invalidMessage = toastInstanceUrlInvalid,
-                                        browserNotFoundMessage = toastBrowserNotFound,
-                                    )
-                                },
+                                onClick = onStartAuth,
                                 enabled = !uiState.checking && uiState.instanceInput.isNotBlank(),
                                 modifier = Modifier.fillMaxWidth()
                             ) {
