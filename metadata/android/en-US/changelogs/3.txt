@@ -1,0 +1,14 @@
+Design:
+- Improved the settings screen headers.
+- Toggles now respond to taps on the label text as well.
+- Switches now show ON/OFF icons, with a refined design.
+- Added icons to the send button on the post confirmation screen, the "Open settings" button, and the switches.
+- Changed the "Unlink" button to the error red color.
+
+New:
+- Added haptic feedback (vibration) on successful posts.
+- The instance URL field now uses a URI-specific keyboard, and the Done (Enter) key triggers the "Authenticate in browser" button.
+
+Fixes:
+- Fixed a bug that allowed changing the visibility while a post was being submitted.
+- Fixed a layout issue on the post confirmation screen in landscape orientation or when vertical space was limited.
