@@ -127,198 +127,182 @@ fun MainScreen(onAbout: () -> Unit = {}) {
                 .imePadding()
                 .verticalScroll(rememberScrollState())
                 .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+            verticalArrangement = Arrangement.spacedBy(24.dp)
         ) {
             // ================= アカウント =================
-            Card(modifier = Modifier.fillMaxWidth()) {
-                Column(
-                    modifier = Modifier.padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    Text(
-                        stringResource(R.string.account_title),
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold
-                    )
-
-                    val acc = uiState.account
-                    if (!uiState.isLoaded) {
-                        Box(
-                            modifier = Modifier.fillMaxWidth(),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            CircularProgressIndicator(modifier = Modifier.size(24.dp))
-                        }
-                    } else if (acc == null) {
-                        Text(
-                            stringResource(R.string.account_not_connected),
-                            style = MaterialTheme.typography.bodyMedium
-                        )
-                        OutlinedTextField(
-                            value = uiState.instanceInput,
-                            onValueChange = mainViewModel::onInstanceInputChange,
-                            label = { Text(stringResource(R.string.instance_url_label)) },
-                            placeholder = { Text(stringResource(R.string.instance_url_placeholder)) },
-                            singleLine = true,
-                            enabled = !uiState.checking,
-                            modifier = Modifier.fillMaxWidth()
-                        )
-                        Button(
-                            onClick = {
-                                mainViewModel.startAuth(
-                                    requiredMessage = toastInstanceUrlRequired,
-                                    invalidMessage = toastInstanceUrlInvalid,
-                                    browserNotFoundMessage = toastBrowserNotFound,
-                                )
-                            },
-                            enabled = !uiState.checking && uiState.instanceInput.isNotBlank(),
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Text(stringResource(R.string.auth_button))
-                        }
-
-                        if (uiState.pendingAuth != null) {
+            SettingsSection(stringResource(R.string.account_title)) {
+                Card(modifier = Modifier.fillMaxWidth()) {
+                    Column(
+                        modifier = Modifier.padding(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        val acc = uiState.account
+                        if (!uiState.isLoaded) {
+                            Box(
+                                modifier = Modifier.fillMaxWidth(),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                CircularProgressIndicator(modifier = Modifier.size(24.dp))
+                            }
+                        } else if (acc == null) {
                             Text(
-                                stringResource(R.string.auth_pending_hint),
-                                style = MaterialTheme.typography.bodySmall
+                                stringResource(R.string.account_not_connected),
+                                style = MaterialTheme.typography.bodyMedium
                             )
-                            OutlinedButton(
-                                onClick = {
-                                    mainViewModel.checkAuth(
-                                        loggedInMessage = toastLoggedIn,
-                                        errorFormat = errorAuthCheckFormat,
-                                        formatError = { e -> errorDetailForDisplay(context, e) },
-                                    )
-                                },
+                            OutlinedTextField(
+                                value = uiState.instanceInput,
+                                onValueChange = mainViewModel::onInstanceInputChange,
+                                label = { Text(stringResource(R.string.instance_url_label)) },
+                                placeholder = { Text(stringResource(R.string.instance_url_placeholder)) },
+                                singleLine = true,
                                 enabled = !uiState.checking,
                                 modifier = Modifier.fillMaxWidth()
-                            ) {
-                                if (uiState.checking) {
-                                    CircularProgressIndicator(modifier = Modifier.size(18.dp))
-                                    Spacer(Modifier.size(8.dp))
-                                }
-                                Text(stringResource(R.string.check_auth_button))
-                            }
-                            TextButton(
-                                onClick = mainViewModel::onCancelPendingAuth,
+                            )
+                            Button(
+                                onClick = {
+                                    mainViewModel.startAuth(
+                                        requiredMessage = toastInstanceUrlRequired,
+                                        invalidMessage = toastInstanceUrlInvalid,
+                                        browserNotFoundMessage = toastBrowserNotFound,
+                                    )
+                                },
+                                enabled = !uiState.checking && uiState.instanceInput.isNotBlank(),
                                 modifier = Modifier.fillMaxWidth()
                             ) {
-                                Text(stringResource(R.string.cancel_auth_button))
+                                Text(stringResource(R.string.auth_button))
                             }
-                        }
-                    } else {
-                        Text(
-                            accountHandle(acc.username, acc.instance),
-                            style = MaterialTheme.typography.bodyLarge
-                        )
-                        Text(
-                            stringResource(R.string.account_connected),
-                            style = MaterialTheme.typography.bodySmall
-                        )
-                        // 破壊的操作なので error ロールで塗る（error/onError は M3 がコントラストを保証するペア）
-                        Button(
-                            onClick = mainViewModel::onShowClearConfirm,
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = MaterialTheme.colorScheme.error,
-                                contentColor = MaterialTheme.colorScheme.onError
-                            ),
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Text(stringResource(R.string.unlink_button))
+
+                            if (uiState.pendingAuth != null) {
+                                Text(
+                                    stringResource(R.string.auth_pending_hint),
+                                    style = MaterialTheme.typography.bodySmall
+                                )
+                                OutlinedButton(
+                                    onClick = {
+                                        mainViewModel.checkAuth(
+                                            loggedInMessage = toastLoggedIn,
+                                            errorFormat = errorAuthCheckFormat,
+                                            formatError = { e -> errorDetailForDisplay(context, e) },
+                                        )
+                                    },
+                                    enabled = !uiState.checking,
+                                    modifier = Modifier.fillMaxWidth()
+                                ) {
+                                    if (uiState.checking) {
+                                        CircularProgressIndicator(modifier = Modifier.size(18.dp))
+                                        Spacer(Modifier.size(8.dp))
+                                    }
+                                    Text(stringResource(R.string.check_auth_button))
+                                }
+                                TextButton(
+                                    onClick = mainViewModel::onCancelPendingAuth,
+                                    modifier = Modifier.fillMaxWidth()
+                                ) {
+                                    Text(stringResource(R.string.cancel_auth_button))
+                                }
+                            }
+                        } else {
+                            Text(
+                                accountHandle(acc.username, acc.instance),
+                                style = MaterialTheme.typography.bodyLarge
+                            )
+                            Text(
+                                stringResource(R.string.account_connected),
+                                style = MaterialTheme.typography.bodySmall
+                            )
+                            // 破壊的操作なので error ロールで塗る（error/onError は M3 がコントラストを保証するペア）
+                            Button(
+                                onClick = mainViewModel::onShowClearConfirm,
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = MaterialTheme.colorScheme.error,
+                                    contentColor = MaterialTheme.colorScheme.onError
+                                ),
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Text(stringResource(R.string.unlink_button))
+                            }
                         }
                     }
                 }
             }
 
             // ================= 投稿のデフォルト設定 =================
-            Card(modifier = Modifier.fillMaxWidth()) {
-                Column {
-                    Text(
-                        stringResource(R.string.defaults_title),
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        modifier = Modifier.padding(16.dp)
-                    )
+            SettingsSection(stringResource(R.string.defaults_title)) {
+                Card(modifier = Modifier.fillMaxWidth()) {
+                    Column {
+                        Text(
+                            stringResource(R.string.visibility_label), style = MaterialTheme.typography.bodyMedium,
+                            modifier = Modifier.padding(top = 16.dp, start = 16.dp, end = 16.dp)
+                        )
 
-                    Text(
-                        stringResource(R.string.visibility_label), style = MaterialTheme.typography.bodyMedium,
-                        modifier = Modifier.padding(top = 8.dp, start = 16.dp, end = 16.dp)
-                    )
+                        VisibilitySegmentedRow(
+                            selected = uiState.visibility,
+                            onSelected = mainViewModel::onVisibilityChange,
+                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)
+                        )
 
-                    VisibilitySegmentedRow(
-                        selected = uiState.visibility,
-                        onSelected = mainViewModel::onVisibilityChange,
-                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)
-                    )
-
-                    LocalOnlyToggleRow(
-                        checked = uiState.localOnly,
-                        onCheckedChange = mainViewModel::onLocalOnlyChange,
-                    )
+                        LocalOnlyToggleRow(
+                            checked = uiState.localOnly,
+                            onCheckedChange = mainViewModel::onLocalOnlyChange,
+                        )
+                    }
                 }
             }
 
             // ================= 使い方 =================
-            Card(modifier = Modifier.fillMaxWidth()) {
-                Column(
-                    modifier = Modifier.padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    Text(
-                        stringResource(R.string.howto_title),
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold
-                    )
-                    Text(
-                        stringResource(R.string.howto_step1),
-                        style = MaterialTheme.typography.bodyMedium
-                    )
-                    Text(
-                        stringResource(R.string.howto_step2),
-                        style = MaterialTheme.typography.bodyMedium
-                    )
-                    Text(
-                        stringResource(R.string.howto_step3),
-                        style = MaterialTheme.typography.bodyMedium
-                    )
+            SettingsSection(stringResource(R.string.howto_title)) {
+                Card(modifier = Modifier.fillMaxWidth()) {
+                    Column(
+                        modifier = Modifier.padding(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Text(
+                            stringResource(R.string.howto_step1),
+                            style = MaterialTheme.typography.bodyMedium
+                        )
+                        Text(
+                            stringResource(R.string.howto_step2),
+                            style = MaterialTheme.typography.bodyMedium
+                        )
+                        Text(
+                            stringResource(R.string.howto_step3),
+                            style = MaterialTheme.typography.bodyMedium
+                        )
+                    }
                 }
             }
 
             // ================= 外観 =================
-            Text(
-                stringResource(R.string.appearance_title),
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier.padding(16.dp)
-            )
-            Card(modifier = Modifier.fillMaxWidth()) {
-                Column {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable(onClick = { mainViewModel.onPureBlackChange(!uiState.pureBlack) })
-                            .semantics(mergeDescendants = true) {}
-                            .padding(horizontal = 16.dp, vertical = 12.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                stringResource(R.string.pure_black_label),
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurface
-                            )
-                        }
-                        Switch(
-                            checked = uiState.pureBlack,
-                            onCheckedChange = mainViewModel::onPureBlackChange,
-                            thumbContent = {
-                                Icon(
-                                    imageVector = if (uiState.pureBlack) Icons.Filled.Check else Icons.Filled.Close,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(SwitchDefaults.IconSize)
+            SettingsSection(stringResource(R.string.appearance_title)) {
+                Card(modifier = Modifier.fillMaxWidth()) {
+                    Column {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable(onClick = { mainViewModel.onPureBlackChange(!uiState.pureBlack) })
+                                .semantics(mergeDescendants = true) {}
+                                .padding(horizontal = 16.dp, vertical = 12.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    stringResource(R.string.pure_black_label),
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurface
                                 )
                             }
-                        )
+                            Switch(
+                                checked = uiState.pureBlack,
+                                onCheckedChange = mainViewModel::onPureBlackChange,
+                                thumbContent = {
+                                    Icon(
+                                        imageVector = if (uiState.pureBlack) Icons.Filled.Check else Icons.Filled.Close,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(SwitchDefaults.IconSize)
+                                    )
+                                }
+                            )
+                        }
                     }
                 }
             }
@@ -346,5 +330,18 @@ fun MainScreen(onAbout: () -> Unit = {}) {
                 }
             }
         )
+    }
+}
+
+/** 見出しとカードで構成される設定セクション。見出しはカードの左端（画面端から16dp）に揃える */
+@Composable
+private fun SettingsSection(title: String, content: @Composable () -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(
+            title,
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.Bold
+        )
+        content()
     }
 }
