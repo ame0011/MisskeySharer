@@ -8,8 +8,8 @@ import java.net.URL
 import java.net.URLDecoder
 
 /**
- * ファジングテスト: MisskeyClient.miAuthUrl と Prefs のURL正規化・検証。
- * 純粋関数のため Robolectric なしで実行する (PrefsTest / MisskeyClientTest と同じ)。
+ * ファジングテスト: MisskeyClient.miAuthUrl と InstanceUrl の正規化・検証。
+ * 純粋関数のため Robolectric なしで実行する (InstanceUrlTest / MisskeyClientTest と同じ)。
  *
  * シードは固定しており、失敗時にシード・反復番号・入力を印字するので再現可能。
  */
@@ -64,7 +64,7 @@ class UrlFuzzTest {
         }
     }
 
-    /** normalizeInstanceUrl は例外を投げず、空白のみ入力で空文字を返し、有効URLでは / で終わらず冪等 */
+    /** InstanceUrl.normalize は例外を投げず、空白のみ入力で空文字を返し、有効URLでは / で終わらず冪等 */
     @Test
     fun normalizeInstanceUrlKeepsInvariants() {
         val seed = 2026112413L
@@ -72,9 +72,9 @@ class UrlFuzzTest {
             val raw = FuzzGenerators.randomString(rng, 120)
             val ctx = "seed=$seed iteration=$i raw=${FuzzGenerators.escape(raw.take(120))}"
             val normalized = try {
-                Prefs.normalizeInstanceUrl(raw)
+                InstanceUrl.normalize(raw)
             } catch (e: Throwable) {
-                throw AssertionError("normalizeInstanceUrl が例外を投げた ($ctx): ${e::class.java.name}: ${e.message}", e)
+                throw AssertionError("normalize が例外を投げた ($ctx): ${e::class.java.name}: ${e.message}", e)
             }
             if (raw.isBlank()) {
                 assertEquals("空白のみの入力は空文字 ($ctx)", "", normalized)
@@ -82,14 +82,14 @@ class UrlFuzzTest {
                 assertTrue("正規化結果が / で終わる ($ctx normalized=$normalized)", !normalized.endsWith("/"))
                 // 無効な入力の再正規化はスキームが伸びる (例: "//" → "https:" → "https://https:") ため、
                 // アプリが実際に使う有効な入力のみ冪等性を検証する
-                if (Prefs.isValidInstanceUrl(raw)) {
-                    assertEquals("正規化が冪等でない ($ctx)", normalized, Prefs.normalizeInstanceUrl(normalized))
+                if (InstanceUrl.isValid(raw)) {
+                    assertEquals("正規化が冪等でない ($ctx)", normalized, InstanceUrl.normalize(normalized))
                 }
             }
         }
     }
 
-    /** isValidInstanceUrl は例外を投げず、true のときの正規化結果は http/https で余分な成分が無い */
+    /** InstanceUrl.isValid は例外を投げず、true のときの正規化結果は http/https で余分な成分が無い */
     @Test
     fun isValidInstanceUrlNeverThrowsAndValidUrlsAreWellFormed() {
         val seed = 2026112414L
@@ -97,12 +97,12 @@ class UrlFuzzTest {
             val raw = FuzzGenerators.randomString(rng, 120)
             val ctx = "seed=$seed iteration=$i raw=${FuzzGenerators.escape(raw.take(120))}"
             val valid = try {
-                Prefs.isValidInstanceUrl(raw)
+                InstanceUrl.isValid(raw)
             } catch (e: Throwable) {
-                throw AssertionError("isValidInstanceUrl が例外を投げた ($ctx): ${e::class.java.name}: ${e.message}", e)
+                throw AssertionError("isValid が例外を投げた ($ctx): ${e::class.java.name}: ${e.message}", e)
             }
             if (!valid) return@forEachFuzz
-            val normalized = Prefs.normalizeInstanceUrl(raw)
+            val normalized = InstanceUrl.normalize(raw)
             val url = try {
                 URL(normalized)
             } catch (e: Throwable) {
@@ -117,7 +117,7 @@ class UrlFuzzTest {
             assertTrue("クエリを含む ($ctx normalized=$normalized)", url.query == null)
             assertTrue("フラグメントを含む ($ctx normalized=$normalized)", url.ref == null)
             assertTrue("ユーザー情報を含む ($ctx normalized=$normalized)", url.userInfo == null)
-            assertTrue("正規化後も有効でない ($ctx normalized=$normalized)", Prefs.isValidInstanceUrl(normalized))
+            assertTrue("正規化後も有効でない ($ctx normalized=$normalized)", InstanceUrl.isValid(normalized))
         }
     }
 
@@ -154,19 +154,19 @@ class UrlFuzzTest {
             "https://a.com#q" to false,
         )
         for ((raw, want) in expected) {
-            assertEquals("isValidInstanceUrl(${FuzzGenerators.escape(raw)})", want, Prefs.isValidInstanceUrl(raw))
+            assertEquals("isValid(${FuzzGenerators.escape(raw)})", want, InstanceUrl.isValid(raw))
         }
     }
 
     /** normalizeInstanceUrl の期待値を明示した決定論的コーパス */
     @Test
     fun normalizeInstanceUrlCorpus() {
-        assertEquals("https://misskey.io", Prefs.normalizeInstanceUrl("misskey.io"))
-        assertEquals("https://misskey.io", Prefs.normalizeInstanceUrl("  https://misskey.io/  "))
-        assertEquals("https://a", Prefs.normalizeInstanceUrl("https://a//"))
-        assertEquals("HTTPS://A", Prefs.normalizeInstanceUrl("HTTPS://A"))
-        assertEquals("", Prefs.normalizeInstanceUrl(""))
-        assertEquals("", Prefs.normalizeInstanceUrl("   "))
+        assertEquals("https://misskey.io", InstanceUrl.normalize("misskey.io"))
+        assertEquals("https://misskey.io", InstanceUrl.normalize("  https://misskey.io/  "))
+        assertEquals("https://a", InstanceUrl.normalize("https://a//"))
+        assertEquals("HTTPS://A", InstanceUrl.normalize("HTTPS://A"))
+        assertEquals("", InstanceUrl.normalize(""))
+        assertEquals("", InstanceUrl.normalize("   "))
     }
 
     private fun queryParam(query: String?, name: String): String? {
