@@ -90,6 +90,7 @@ mise release
 | `MisskeyClient.kt` | `MisskeyApi` の実装。MiAuth URL生成、`/api/miauth/<session>/check`、`/api/notes/create` の呼び出し（OkHttp）とAPIエラー解析 |
 | `InstanceUrl.kt` | MisskeyインスタンスURLの正規化・検証 |
 | `Visibility.kt` | ノート公開範囲（公開 / ホーム / フォロワー）のenum |
+| `Account.kt` | 連携済みアカウントの情報（インスタンスURL・トークン・ユーザー名）を保持するデータクラス |
 | `Errors.kt` | 通信例外を、ローカライズ済み文言またはサーバー由来のメッセージに変換して表示用に返す |
 | `data/MisskeyApi.kt` | Misskey連携APIのインターフェース |
 | `data/AppDataStore.kt` | Preferences DataStoreの定義。旧SharedPreferencesからの移行も担当 |
