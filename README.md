@@ -84,19 +84,30 @@ mise release
 |---|---|
 | `ShareActivity.kt` | `ACTION_SEND`（`text/plain`）を受信。`EXTRA_SUBJECT`（タイトル）と `EXTRA_TEXT`（URL）を結合して共有確認画面へ渡す |
 | `MainActivity.kt` | 設定画面のエントリポイント。`MainScreen` / `AboutScreen` の遷移をNavigation Composeで管理 |
-| `MiAuthCallbackActivity.kt` | `misskeysharer://miauth` のリダイレクトを受け取る透過Activity。トークンを取得・保存して設定画面を開き終了する |
-| `MisskeyClient.kt` | MiAuth URL生成、`/api/miauth/<session>/check`、`/api/notes/create` の呼び出し（OkHttp）とAPIエラー解析 |
-| `Prefs.kt` | アカウント・認証保留セッション・デフォルト公開範囲・外観設定の保存（`MODE_PRIVATE` のSharedPreferences）。インスタンスURLの正規化／検証も担当 |
+| `MiAuthCallbackActivity.kt` | `misskeysharer://miauth` のリダイレクトを受け取る透過Activity。`AuthRepository` 経由でトークンを取得・保存して設定画面を開き終了する |
+| `MisskeySharerApplication.kt` | `AppContainer` を保持するApplication |
+| `AppContainer.kt` | アプリ共通のAPI・リポジトリ依存を組み立てる手動DIコンテナ |
+| `MisskeyClient.kt` | `MisskeyApi` の実装。MiAuth URL生成、`/api/miauth/<session>/check`、`/api/notes/create` の呼び出し（OkHttp）とAPIエラー解析 |
+| `InstanceUrl.kt` | MisskeyインスタンスURLの正規化・検証 |
+| `Visibility.kt` | ノート公開範囲（公開 / ホーム / フォロワー）のenum |
 | `Errors.kt` | 通信例外を、ローカライズ済み文言またはサーバー由来のメッセージに変換して表示用に返す |
-| `ui/ShareScreen.kt` | 共有確認画面。テキスト編集、Unicodeコードポイント数表示、公開範囲／ローカルのみの選択、投稿とエラー表示 |
-| `ui/MainScreen.kt` | 設定画面。アカウント連携、認証状況確認、デフォルト公開範囲、ピュアブラック切り替え |
+| `data/MisskeyApi.kt` | Misskey連携APIのインターフェース |
+| `data/AppDataStore.kt` | Preferences DataStoreの定義。旧SharedPreferencesからの移行も担当 |
+| `data/AccountRepository.kt` | 連携アカウント・認証保留状態の永続化（DataStore） |
+| `data/SettingsRepository.kt` | デフォルト公開範囲・ローカルのみ・ピュアブラック等の設定の永続化（DataStore） |
+| `data/AuthRepository.kt` | MiAuth確認の調整（同一セッションの二重確認防止）とアカウント保存 |
+| `ui/ShareScreen.kt` | 共有確認画面のUI。テキスト編集、Unicodeコードポイント数表示、公開範囲／ローカルのみの選択、投稿とエラー表示 |
+| `ui/ShareViewModel.kt` | 共有確認画面のUI状態とアクション（テキスト・公開範囲の変更、投稿） |
+| `ui/MainScreen.kt` | 設定画面のUI。アカウント連携、認証状況確認、デフォルト公開範囲、ピュアブラック切り替え |
+| `ui/MainViewModel.kt` | 設定画面のUI状態とアクション（認証開始、確認、連携解除、設定の保存） |
+| `ui/CommonUi.kt` | 公開範囲の選択行、ローカルのみトグル行、アカウントハンドル表示などの共通UI |
 | `ui/AboutScreen.kt` | アプリ情報・バージョン・ライセンス・OSSライセンス一覧（AboutLibraries） |
 | `ui/Theme.kt` | `AppTheme`。Android 12+ はダイナミックカラー、以下はMisskey風グリーン。ピュアブラック適用とWindow背景の同期 |
 | `ui/Color.kt` | ライト／ダーク・各コントラストレベルの配色定義（`ui/Theme.kt` から参照） |
 | `ui/Type.kt` | `Typography` 定義（現在はMaterial 3のデフォルト） |
 | `AndroidManifest.xml` | ランチャー／共有ターゲット／MiAuthコールバックの3Activityとintent-filter、`INTERNET` 権限を宣言 |
 | `app/src/main/res/` | 文字列（日英）・テーマ・アイコンなどのリソース。`values` / `values-ja` で言語切り替え |
-| `app/src/test/` | 単体テスト（インスタンスURL検証、MiAuthレスポンス解析、APIエラー解析、リクエスト生成） |
+| `app/src/test/` | 単体テスト（MiAuth URL生成、MiAuthレスポンス／APIエラー解析、MockWebServerによるHTTP連携テスト、URL検証のファジングテスト。Android APIを要するものはRobolectricで実行） |
 
 ### 認証とトークン
 
@@ -112,7 +123,7 @@ mise release
 - 対応する共有はテキスト（`text/plain`）のみ。画像添付や `ACTION_SEND_MULTIPLE` は未対応。
 - 共有シート上部に候補を出すDirectShare（Sharing Shortcuts）は未実装。
 - 文字数上限はMisskeyの標準実装で3000文字（Unicodeコードポイント）に固定されています。超過した場合はAPIのエラーをToastで表示します。
-- 拡張例: 複数アカウント切替、CW（注釈）入力、投稿履歴、投稿に失敗した下書きのキュー保存、DataStoreへの移行。
+- 拡張例: 複数アカウント切替、CW（注釈）入力、投稿履歴、投稿に失敗した下書きのキュー保存。
 
 ### リリース方法
 
