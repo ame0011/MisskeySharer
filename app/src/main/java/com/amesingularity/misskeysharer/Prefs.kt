@@ -4,13 +4,6 @@ import android.content.Context
 import android.content.SharedPreferences
 import androidx.core.content.edit
 
-/** 連携済みのMisskeyアカウント情報 */
-data class Account(
-    val instance: String,
-    val token: String,
-    val username: String?
-)
-
 /** SharedPreferences への読み書きをまとめたオブジェクト */
 object Prefs {
     private const val FILE = "misskey_sharer_prefs"
