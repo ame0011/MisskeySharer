@@ -6,6 +6,11 @@
     </a>
 </p>
 
+![アプリ設定画面のスクリーンショット、ライトテーマ](docs/images/Misskey_Sharer-Light.jxl)
+![投稿内容確認画面のスクリーンショット、ライトテーマ](docs/images/Misskey_Sharer-Share-Light.jxl)
+![アプリ設定画面のスクリーンショット、ダークテーマ](docs/images/Misskey_Sharer-Black.jxl)
+![投稿内容確認画面のスクリーンショット、ダークテーマ](docs/images/Misskey_Sharer-Share-Black.jxl)
+
 Androidの「共有」機能で受け取った文字列を、確認画面をはさんでMisskeyに投稿するミニアプリケーションです。  
 Kotlin + Jetpack Composeで実装しています。
 
