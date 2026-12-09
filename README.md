@@ -116,7 +116,7 @@ mise release
 | `ui/Type.kt` | `Typography` 定義（現在はMaterial 3のデフォルト） |
 | `AndroidManifest.xml` | ランチャー／共有ターゲット／MiAuthコールバックの3Activityとintent-filter、`INTERNET` 権限を宣言 |
 | `app/src/main/res/` | 文字列（日英）・テーマ・アイコンなどのリソース。`values` / `values-ja` で言語切り替え |
-| `app/src/test/` | 単体テスト（MiAuth URL生成、共有本文解決、MiAuthレスポンス／APIエラー解析、MockWebServerによるHTTP連携テスト、URL検証のファジングテスト。Android APIを要するものはRobolectricで実行） |
+| `app/src/test/` | 単体テスト（MiAuth URL生成、共有本文解決、MiAuthレスポンス／APIエラー解析、MockWebServerによるHTTP連携テスト、URL検証と共有インテントの文字列のファジングテスト。Android APIを要するものはRobolectricで実行） |
 
 ### 認証とトークン
 
