@@ -24,7 +24,7 @@ Kotlin + Jetpack Composeで実装しています。
 - 文字数表示（Misskeyと同じくUnicodeコードポイントで計数）
 - 公開範囲（公開 / ホーム / フォロワー）と「ローカルのみ」を投稿ごとに選択可能
 - 設定画面でデフォルトの公開範囲を保存
-- ブラウザ共有時は「タイトル + URL」を自動整形して受け取り
+- ブラウザ共有時は「タイトル + URL」を自動整形して受け取り（本文が URL のときのみ。ただの文字列の共有では件名を無視）
 
 ## 動作要件
 
@@ -89,13 +89,14 @@ mise release
 
 | ファイル | 役割 |
 |---|---|
-| `ShareActivity.kt` | `ACTION_SEND`（`text/plain`）を受信。`EXTRA_SUBJECT`（タイトル）と `EXTRA_TEXT`（URL）を結合して共有確認画面へ渡す |
+| `ShareActivity.kt` | `ACTION_SEND`（`text/plain`）を受信。`SharedText` で本文を解決して共有確認画面へ渡す |
 | `MainActivity.kt` | 設定画面のエントリポイント。`MainScreen` / `AboutScreen` の遷移をNavigation Composeで管理 |
 | `MiAuthCallbackActivity.kt` | `misskeysharer://miauth` のリダイレクトを受け取る透過Activity。`AuthRepository` 経由でトークンを取得・保存して設定画面を開き終了する |
 | `MisskeySharerApplication.kt` | `AppContainer` を保持するApplication |
 | `AppContainer.kt` | アプリ共通のAPI・リポジトリ依存を組み立てる手動DIコンテナ |
 | `MisskeyClient.kt` | `MisskeyApi` の実装。MiAuth URL生成、`/api/miauth/<session>/check`、`/api/notes/create` の呼び出し（OkHttp）とAPIエラー解析 |
 | `InstanceUrl.kt` | MisskeyインスタンスURLの正規化・検証 |
+| `SharedText.kt` | 共有インテントの `EXTRA_TEXT` / `EXTRA_SUBJECT` から投稿本文を解決。本文が URLのときだけタイトルを先頭に結合 |
 | `Visibility.kt` | ノート公開範囲（公開 / ホーム / フォロワー）のenum |
 | `Account.kt` | 連携済みアカウントの情報（インスタンスURL・トークン・ユーザー名）を保持するデータクラス |
 | `Errors.kt` | 通信例外を、ローカライズ済み文言またはサーバー由来のメッセージに変換して表示用に返す |
@@ -115,7 +116,7 @@ mise release
 | `ui/Type.kt` | `Typography` 定義（現在はMaterial 3のデフォルト） |
 | `AndroidManifest.xml` | ランチャー／共有ターゲット／MiAuthコールバックの3Activityとintent-filter、`INTERNET` 権限を宣言 |
 | `app/src/main/res/` | 文字列（日英）・テーマ・アイコンなどのリソース。`values` / `values-ja` で言語切り替え |
-| `app/src/test/` | 単体テスト（MiAuth URL生成、MiAuthレスポンス／APIエラー解析、MockWebServerによるHTTP連携テスト、URL検証のファジングテスト。Android APIを要するものはRobolectricで実行） |
+| `app/src/test/` | 単体テスト（MiAuth URL生成、共有本文解決、MiAuthレスポンス／APIエラー解析、MockWebServerによるHTTP連携テスト、URL検証のファジングテスト。Android APIを要するものはRobolectricで実行） |
 
 ### 認証とトークン
 
