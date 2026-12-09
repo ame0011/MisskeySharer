@@ -38,6 +38,7 @@ Kotlin + Jetpack Composeで実装しています。
 
 - [x] 日本語
 - [x] 英語
+- [x] 中国語（簡体字）
 
 翻訳追加・修正など歓迎です！一部分だけでも大丈夫です  
 `app/src/main/res/` 以下にリソースがあります。
@@ -115,7 +116,7 @@ mise release
 | `ui/Color.kt` | ライト／ダーク・各コントラストレベルの配色定義（`ui/Theme.kt` から参照） |
 | `ui/Type.kt` | `Typography` 定義（現在はMaterial 3のデフォルト） |
 | `AndroidManifest.xml` | ランチャー／共有ターゲット／MiAuthコールバックの3Activityとintent-filter、`INTERNET` 権限を宣言 |
-| `app/src/main/res/` | 文字列（日英）・テーマ・アイコンなどのリソース。`values` / `values-ja` で言語切り替え |
+| `app/src/main/res/` | 文字列（日英中）・テーマ・アイコンなどのリソース。`values` / `values-ja` / `values-zh` で言語切り替え |
 | `app/src/test/` | 単体テスト（MiAuth URL生成、共有本文解決、MiAuthレスポンス／APIエラー解析、MockWebServerによるHTTP連携テスト、URL検証と共有インテントの文字列のファジングテスト。Android APIを要するものはRobolectricで実行） |
 
 ### 認証とトークン
@@ -143,7 +144,7 @@ mise release
 3. `app/build.gradle.kts` の `versionName` と `versionCode` を更新
    - `versionName`: semver の `MAJOR.MINOR.PATCH`。`feat` は MINOR、`fix` は PATCH、`BREAKING CHANGE` は MAJOR を上げる
    - `versionCode`: 1つ繰り上げる
-4. `metadata/android/ja-JP/changelogs/<versionCode>.txt` と `metadata/android/en-US/changelogs/<versionCode>.txt` に変更履歴を書く
+4. `metadata/android/ja-JP/changelogs/<versionCode>.txt` と `metadata/android/en-US/changelogs/<versionCode>.txt` と `metadata/android/zh-CN/changelogs/<versionCode>.txt` に変更履歴を書く
 5. 署名入りリリースビルドを実機で動作テスト: `mise run release-install`
 6. `chore(release): v<バージョン名>` としてコミットし、注釈付きタグを打つ: `git tag -a v<バージョン名> -m "v<バージョン名>"`
 7. ブランチとタグをPushする: `git push origin main && git push origin v<バージョン名>`
