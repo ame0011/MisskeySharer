@@ -24,6 +24,19 @@ object FuzzGenerators {
         addAll("あいうえお日本語👁🍄".toCharArray().toList())
     }.toCharArray()
 
+    /**
+     * 共有インテントで本文が URL として届き得る接頭辞。
+     * 大文字小文字や前後の空白はブラウザや共有元アプリの実装差によるもの。
+     */
+    private val urlPrefixes = listOf(
+        "http://",
+        "https://",
+        "HTTP://",
+        "Https://",
+        " http://",
+        " https://",
+    )
+
     /** APIで実際に使われるキーを混ぜることで、パース経路に食いやすい入力を生成する */
     private val interestingKeys = listOf(
         "ok", "token", "user", "username", "error", "code", "message",
@@ -35,6 +48,30 @@ object FuzzGenerators {
         return buildString(len) {
             repeat(len) { append(charPool[rng.nextInt(charPool.size)]) }
         }
+    }
+
+    /**
+     * 共有インテントの本文 (EXTRA_TEXT) 候補。
+     * null（extra 未設定）・空文字や空白に近い短入力・URL 風の本文を混ぜる。
+     * URL 接頭辞の大文字小文字や前方の空白も混入させる。
+     */
+    fun randomTextExtra(rng: Random): String? = when (rng.nextInt(8)) {
+        0 -> null
+        1 -> randomString(rng, 5)
+        else -> urlPrefixes[rng.nextInt(urlPrefixes.size)] + randomString(rng, 60)
+    }
+
+    /**
+     * 共有インテントの件名 (EXTRA_SUBJECT) 候補。
+     * null（extra 未設定）・空白のみになり得る短入力・1 文字の断片
+     * （本文への部分一致が起きやすい）・任意の文字列を混ぜる。
+     */
+    fun randomSubjectExtra(rng: Random): String? = when (rng.nextInt(6)) {
+        0 -> null
+        1 -> randomString(rng, 4)
+        // 1文字の件名は本文に部分一致しやすく、二重結合防止の分岐を突く
+        2 -> randomString(rng, 1)
+        else -> randomString(rng, 40)
     }
 
     /** 正常なHTTPステータスコードに加え、範囲外・負値・MAXもたまに生成する */
