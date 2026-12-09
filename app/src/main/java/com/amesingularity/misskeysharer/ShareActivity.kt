@@ -21,15 +21,7 @@ class ShareActivity : ComponentActivity() {
 
         val textExtra = intent?.getStringExtra(Intent.EXTRA_TEXT)
         val subjectExtra = intent?.getStringExtra(Intent.EXTRA_SUBJECT)
-        // ブラウザ共有では「タイトルがSUBJECT、URLがTEXT」に入ることが多いため結合する
-        val sharedText = when {
-            !textExtra.isNullOrBlank() && !subjectExtra.isNullOrBlank() &&
-                !textExtra.contains(subjectExtra) -> subjectExtra + "\n" + textExtra
-
-            !textExtra.isNullOrBlank() -> textExtra
-            !subjectExtra.isNullOrBlank() -> subjectExtra
-            else -> ""
-        }
+        val sharedText = SharedText.resolve(textExtra, subjectExtra)
 
         setContent {
             AppTheme {
