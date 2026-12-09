@@ -1,11 +1,11 @@
 import java.util.Properties
 
 plugins {
-    id("com.android.application")
-    id("org.jetbrains.kotlin.plugin.compose")
-    id("org.jetbrains.kotlin.plugin.serialization")
+    alias(libs.plugins.android.application)
+    alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.kotlin.serialization)
     // Aboutページで表示する依存ライブラリとライセンス情報をビルド時に収集する
-    id("com.mikepenz.aboutlibraries.plugin.android")
+    alias(libs.plugins.aboutlibraries)
 }
 
 // リリース署名の設定。
@@ -97,31 +97,31 @@ androidComponents {
 
 dependencies {
     // Jetpack Compose (BOMでバージョン管理)
-    implementation(platform("androidx.compose:compose-bom:2026.12.00"))
-    implementation("androidx.compose.ui:ui")
-    implementation("androidx.compose.ui:ui-tooling-preview")
-    implementation("androidx.compose.material3:material3")
+    implementation(platform(libs.compose.bom))
+    implementation(libs.compose.ui)
+    implementation(libs.compose.ui.tooling.preview)
+    implementation(libs.compose.material3)
     // Material Icons (BOMでバージョン管理)
-    implementation("androidx.compose.material:material-icons-core")
-    debugImplementation("androidx.compose.ui:ui-tooling")
+    implementation(libs.compose.material.icons.core)
+    debugImplementation(libs.compose.ui.tooling)
 
-    implementation("androidx.core:core-ktx:1.19.1")
-    implementation("androidx.activity:activity-compose:1.13.0")
-    implementation("androidx.navigation:navigation-compose:2.10.2")
-    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.13.0")
-    implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.11.1")
-    implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.11.1")
-    implementation("androidx.datastore:datastore-preferences:1.3.0")
-    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0")
+    implementation(libs.androidx.core.ktx)
+    implementation(libs.androidx.activity.compose)
+    implementation(libs.androidx.navigation.compose)
+    implementation(libs.kotlinx.serialization.json)
+    implementation(libs.androidx.lifecycle.runtime.ktx)
+    implementation(libs.androidx.lifecycle.viewmodel.compose)
+    implementation(libs.androidx.datastore.preferences)
+    implementation(libs.kotlinx.coroutines.android)
 
     // Misskey API (HTTP) 通信用
-    implementation("com.squareup.okhttp3:okhttp:5.5.1")
+    implementation(libs.okhttp)
 
     // Aboutページでのライセンス一覧表示
-    implementation("com.mikepenz:aboutlibraries-compose-m3:15.3.0")
+    implementation(libs.aboutlibraries.compose.m3)
 
     // 単体テスト
-    testImplementation("junit:junit:4.13.2")
-    testImplementation("org.robolectric:robolectric:4.18.1")
-    testImplementation("com.squareup.okhttp3:mockwebserver3:5.5.1")
+    testImplementation(libs.junit)
+    testImplementation(libs.robolectric)
+    testImplementation(libs.mockwebserver3)
 }
