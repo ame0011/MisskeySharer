@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="share_to">发布到 Misskey</string>
+
+    <!-- 設定画面 -->
+    <string name="settings_title">Misskey Sharer 设置</string>
+    <string name="account_title">账户</string>
+    <string name="account_not_connected">要通过分享发布，请先连接您的 Misskey 账户。</string>
+    <string name="instance_url_label">实例 URL</string>
+    <string name="auth_button">在浏览器中认证</string>
+    <string name="auth_pending_hint">在浏览器中点击「允许」后，此页面会自动重新打开。\n如果没有返回，可以用下面的按钮检查认证状态。</string>
+    <string name="check_auth_button">检查认证状态</string>
+    <string name="cancel_auth_button">取消认证</string>
+    <string name="account_connected">已连接。您可以从其他应用分享发布。</string>
+    <string name="unlink_button">解除连接</string>
+
+    <!-- 投稿のデフォルト設定 -->
+    <string name="defaults_title">发布的默认设置</string>
+    <string name="visibility_label">可见范围</string>
+    <string name="visibility_public">公开</string>
+    <string name="visibility_home">主页</string>
+    <string name="visibility_followers">仅关注的人</string>
+    <string name="local_only_label">仅本地</string>
+    <string name="local_only_sub">不联合到其他实例</string>
+
+    <!-- 使い方 -->
+    <string name="howto_title">使用方法</string>
+    <string name="howto_step1">1. 从「在浏览器中认证」登录 Misskey，并点击「允许」。</string>
+    <string name="howto_step2">2. 在其他应用中选中文字，然后选择「分享」→「发布到 Misskey」。</string>
+    <string name="howto_step3">3. 在确认屏幕上检查内容和可见范围，然后点击「发布」。</string>
+
+    <!-- 外観 -->
+    <string name="appearance_title">外观</string>
+    <string name="pure_black_label">深色模式下使用纯黑</string>
+
+    <!-- About画面 -->
+    <string name="about_button">关于与许可证</string>
+    <string name="about_title">关于</string>
+    <string name="about_back">返回</string>
+    <string name="about_version">版本 %1$s</string>
+    <string name="about_repository">源代码仓库</string>
+    <string name="about_license_title">本应用的许可证</string>
+    <string name="about_license_text">本软件以 The Unlicense 发布到公有领域。</string>
+    <string name="about_license_link">许可证</string>
+    <string name="about_oss_title">开源许可证</string>
+
+    <!-- 連携解除の確認 -->
+    <string name="unlink_dialog_title">要解除账户连接吗？</string>
+    <string name="unlink_dialog_text">这将删除已保存的账户连接信息。确定吗？</string>
+    <string name="unlink_confirm">解除连接</string>
+    <string name="cancel">取消</string>
+
+    <!-- 共有・投稿画面 -->
+    <string name="post_destination">发布到: %1$s</string>
+    <string name="note_label">发布内容</string>
+    <string name="note_required">请输入发布内容</string>
+    <string name="post_button">发布</string>
+
+    <plurals name="char_count">
+        <item quantity="other">%d 字</item>
+    </plurals>
+
+    <!-- アカウント未設定画面 -->
+    <string name="no_account_title">未配置账户</string>
+    <string name="no_account_body">请先在设置界面连接您的 Misskey 账户。</string>
+    <string name="open_settings">打开设置</string>
+
+    <!-- 通知・エラーメッセージ -->
+    <string name="toast_instance_url_required">请输入实例 URL</string>
+    <string name="toast_instance_url_invalid">请输入有效的实例 URL</string>
+    <string name="toast_browser_not_found">未找到浏览器</string>
+    <string name="toast_logged_in">已登录</string>
+    <string name="toast_posted">已发布</string>
+    <string name="error_callback_read_failed">无法读取认证信息</string>
+    <string name="error_auth_check">无法验证认证: %1$s</string>
+    <string name="error_post_failed">发布失败: %1$s</string>
+    <string name="error_not_authorized">认证尚未完成。请在浏览器中点击「允许」。</string>
+    <string name="error_network">网络错误: %1$s</string>
+    <string name="error_detail_unknown">详情未知</string>
+    <string name="error_unknown">错误</string>
+</resources>
