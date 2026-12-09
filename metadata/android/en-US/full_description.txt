@@ -8,7 +8,6 @@ Features:
 - Per-post visibility (public / home / followers) and "local only"
 - Save your default visibility in the settings screen
 - When sharing from a browser, the title and URL are formatted automatically
-- Character limit is 3000 characters, same as Misskey's default
 
 Requirements:
 - Android 8.0 (API 26) or later
