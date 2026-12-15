@@ -43,6 +43,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -180,47 +183,61 @@ fun ShareScreen(initialText: String, onFinish: () -> Unit) {
                     enabled = !uiState.posting
                 )
 
-                if (uiState.posting) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 16.dp),
-                        horizontalArrangement = Arrangement.Center
+                // ボタン行は常時composedのままにする。投稿中にノードが置き換わると
+                // TalkBackのフォーカスが失われるため、投稿中はdisabledにして状態を伝える
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    TextButton(
+                        onClick = onFinish,
+                        modifier = Modifier.weight(1f),
+                        // 投稿中は画面を閉じない（投稿の取り消しができないため）
+                        enabled = !uiState.posting
                     ) {
-                        CircularProgressIndicator(modifier = Modifier.size(28.dp))
+                        Text(stringResource(R.string.cancel))
                     }
-                } else {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 16.dp),
-                        horizontalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
-                        TextButton(
-                            onClick = onFinish,
-                            modifier = Modifier.weight(1f)
-                        ) {
-                            Text(stringResource(R.string.cancel))
-                        }
-                        Button(
-                            onClick = {
-                                shareViewModel.post(
-                                    errorFormat = errorPostFailedFormat,
-                                    formatError = { e -> errorDetailForDisplay(context, e) },
-                                )
-                            },
-                            modifier = Modifier.weight(1f),
-                            enabled = uiState.text.isNotBlank(),
-                            contentPadding = ButtonDefaults.ButtonWithIconContentPadding
-                        ) {
-                            Icon(
-                                imageVector = Icons.AutoMirrored.Filled.Send,
-                                contentDescription = null
+                    Button(
+                        onClick = {
+                            shareViewModel.post(
+                                errorFormat = errorPostFailedFormat,
+                                formatError = { e -> errorDetailForDisplay(context, e) },
                             )
-                            Spacer(Modifier.size(ButtonDefaults.IconSpacing))
-                            Text(stringResource(R.string.post_button))
-                        }
+                        },
+                        modifier = Modifier.weight(1f),
+                        enabled = !uiState.posting && uiState.text.isNotBlank(),
+                        contentPadding = ButtonDefaults.ButtonWithIconContentPadding
+                    ) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.Send,
+                            contentDescription = null
+                        )
+                        Spacer(Modifier.size(ButtonDefaults.IconSpacing))
+                        Text(stringResource(R.string.post_button))
                     }
+                }
+
+                // 投稿状態の表示。常時composedのTextにliveRegionを付け、
+                // 「投稿中…」への内容変化でTalkBackなどのアクセシビリティサービスにannounceさせる。
+                // 非投稿中は空文字なので視覚・聴覚への影響はない
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp),
+                    horizontalArrangement = Arrangement.Center,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    if (uiState.posting) {
+                        CircularProgressIndicator(modifier = Modifier.size(28.dp))
+                        Spacer(Modifier.size(8.dp))
+                    }
+                    Text(
+                        text = if (uiState.posting) stringResource(R.string.posting) else "",
+                        style = MaterialTheme.typography.bodyMedium,
+                        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
+                    )
                 }
             }
         }

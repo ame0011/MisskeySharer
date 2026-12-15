@@ -55,6 +55,7 @@
     <string name="note_label">发布内容</string>
     <string name="note_required">请输入发布内容</string>
     <string name="post_button">发布</string>
+    <string name="posting">发布中…</string>
 
     <plurals name="char_count">
         <item quantity="other">%d 字</item>

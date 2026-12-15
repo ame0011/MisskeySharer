@@ -59,6 +59,7 @@
     <string name="note_label">Post text</string>
     <string name="note_required">Enter the post text</string>
     <string name="post_button">Post</string>
+    <string name="posting">Posting…</string>
 
     <plurals name="char_count">
         <item quantity="one">%d character</item>

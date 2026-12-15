@@ -55,6 +55,7 @@
     <string name="note_label">投稿内容</string>
     <string name="note_required">投稿内容を入力してください</string>
     <string name="post_button">投稿する</string>
+    <string name="posting">投稿中…</string>
 
     <plurals name="char_count">
         <item quantity="other">%d文字</item>
