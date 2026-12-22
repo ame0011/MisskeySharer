@@ -17,9 +17,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.Send
-import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -54,6 +51,9 @@ import com.amesingularity.misskeysharer.MainActivity
 import com.amesingularity.misskeysharer.MisskeySharerApplication
 import com.amesingularity.misskeysharer.R
 import com.amesingularity.misskeysharer.errorDetailForDisplay
+import io.github.hlcaptain.symbols.material.Icons
+import io.github.hlcaptain.symbols.material.rounded.vectors.Send
+import io.github.hlcaptain.symbols.material.rounded.vectors.Settings
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -211,7 +211,7 @@ fun ShareScreen(initialText: String, onFinish: () -> Unit) {
                         contentPadding = ButtonDefaults.ButtonWithIconContentPadding
                     ) {
                         Icon(
-                            imageVector = Icons.AutoMirrored.Filled.Send,
+                            imageVector = Icons.AutoMirrored.Rounded.Filled.Send,
                             contentDescription = null
                         )
                         Spacer(Modifier.size(ButtonDefaults.IconSpacing))
@@ -276,7 +276,7 @@ fun NoAccountScreen() {
                 (context as? ComponentActivity)?.finish()
             }) {
                 Icon(
-                    imageVector = Icons.Default.Settings,
+                    imageVector = Icons.Rounded.Filled.Settings,
                     contentDescription = null
                 )
                 Spacer(Modifier.size(ButtonDefaults.IconSpacing))

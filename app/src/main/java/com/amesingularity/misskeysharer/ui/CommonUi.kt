@@ -6,9 +6,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SegmentedButton
@@ -26,6 +23,9 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.amesingularity.misskeysharer.R
 import com.amesingularity.misskeysharer.Visibility
+import io.github.hlcaptain.symbols.material.Icons
+import io.github.hlcaptain.symbols.material.rounded.vectors.Check
+import io.github.hlcaptain.symbols.material.rounded.vectors.Close
 
 /** 投稿先アカウントの表示用ハンドルを組み立てる */
 internal fun accountHandle(username: String?, instance: String): String =
@@ -104,7 +104,7 @@ internal fun LocalOnlyToggleRow(
             enabled = enabled,
             thumbContent = {
                 Icon(
-                    imageVector = if (checked) Icons.Filled.Check else Icons.Filled.Close,
+                    imageVector = if (checked) Icons.Rounded.Filled.Check else Icons.Rounded.Filled.Close,
                     contentDescription = null,
                     modifier = Modifier.size(SwitchDefaults.IconSize)
                 )

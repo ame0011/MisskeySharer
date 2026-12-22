@@ -6,6 +6,9 @@ agp = "9.5.3"
 kotlin = "2.4.21"
 aboutlibraries = "15.3.0"
 composeBom = "2026.12.00"
+# Material Icons（material-icons-core）の代替。Material Symbols の Rounded スタイル vector 群。
+# Compose BOM の管理外のため明示的にバージョンを指定する。
+symbols = "2.2.0"
 coreKtx = "1.19.1"
 activityCompose = "1.13.0"
 navigationCompose = "2.10.2"
@@ -29,7 +32,7 @@ compose-ui = { group = "androidx.compose.ui", name = "ui" }
 compose-ui-tooling-preview = { group = "androidx.compose.ui", name = "ui-tooling-preview" }
 compose-ui-tooling = { group = "androidx.compose.ui", name = "ui-tooling" }
 compose-material3 = { group = "androidx.compose.material3", name = "material3" }
-compose-material-icons-core = { group = "androidx.compose.material", name = "material-icons-core" }
+symbols-material-vectors-rounded = { group = "io.github.hlcaptain", name = "symbols-material-vectors-rounded", version.ref = "symbols" }
 kotlinx-serialization-json = { group = "org.jetbrains.kotlinx", name = "kotlinx-serialization-json", version.ref = "kotlinxSerializationJson" }
 kotlinx-coroutines-android = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-android", version.ref = "kotlinxCoroutines" }
 okhttp = { group = "com.squareup.okhttp3", name = "okhttp", version.ref = "okhttp" }

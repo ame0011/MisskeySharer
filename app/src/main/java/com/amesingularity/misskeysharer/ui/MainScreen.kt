@@ -19,10 +19,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Info
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -63,6 +59,10 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.amesingularity.misskeysharer.MisskeySharerApplication
 import com.amesingularity.misskeysharer.R
 import com.amesingularity.misskeysharer.errorDetailForDisplay
+import io.github.hlcaptain.symbols.material.Icons
+import io.github.hlcaptain.symbols.material.rounded.vectors.Check
+import io.github.hlcaptain.symbols.material.rounded.vectors.Close
+import io.github.hlcaptain.symbols.material.rounded.vectors.Info
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -115,7 +115,7 @@ fun MainScreen(onAbout: () -> Unit = {}) {
                 actions = {
                     IconButton(onClick = onAbout) {
                         Icon(
-                            imageVector = Icons.Default.Info,
+                            imageVector = Icons.Rounded.Filled.Info,
                             contentDescription = stringResource(R.string.about_button)
                         )
                     }
@@ -311,7 +311,7 @@ fun MainScreen(onAbout: () -> Unit = {}) {
                                 onCheckedChange = mainViewModel::onPureBlackChange,
                                 thumbContent = {
                                     Icon(
-                                        imageVector = if (uiState.pureBlack) Icons.Filled.Check else Icons.Filled.Close,
+                                        imageVector = if (uiState.pureBlack) Icons.Rounded.Filled.Check else Icons.Rounded.Filled.Close,
                                         contentDescription = null,
                                         modifier = Modifier.size(SwitchDefaults.IconSize)
                                     )

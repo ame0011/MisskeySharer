@@ -101,8 +101,8 @@ dependencies {
     implementation(libs.compose.ui)
     implementation(libs.compose.ui.tooling.preview)
     implementation(libs.compose.material3)
-    // Material Icons (BOMでバージョン管理)
-    implementation(libs.compose.material.icons.core)
+    // Material Symbols (Rounded スタイルの vector 群)。非推奨となった material-icons-core の代替。
+    implementation(libs.symbols.material.vectors.rounded)
     debugImplementation(libs.compose.ui.tooling)
 
     implementation(libs.androidx.core.ktx)
