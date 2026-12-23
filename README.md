@@ -31,7 +31,7 @@ Kotlin + Jetpack Composeで実装しています。
 | 項目 | 要件 |
 |---|---|
 | 端末 | Android 8.0（API 26）以上 |
-| 開発環境 | Android Studio Koala Feature Drop (2024.1.2) 以降、Temurin JDK 25 |
+| 開発環境 | Android Studio Rabbit 2 (2026.2.2) 以降、Temurin JDK 25 |
 | Misskey | v12.75以上（MiAuth対応インスタンス） |
 
 ## 🌏️対応言語
