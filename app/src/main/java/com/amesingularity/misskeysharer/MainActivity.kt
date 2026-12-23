@@ -4,6 +4,7 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
@@ -47,7 +48,23 @@ private fun MainApp() {
     NavHost(
         navController = navController,
         startDestination = MainRoute,
-        modifier = Modifier.fillMaxSize()
+        modifier = Modifier.fillMaxSize(),
+        // predictive back ジェスチャ: 既定の縮小（scaleOut）ではなく、shared axis の
+        // pop 遷移と同じ左右スライドを使う。方向は階層ベース（ボタン戻りと同じ方向）
+        // のため swipeEdge は無視する。LinearEasing はジェスチャ中（seek 駆動）に
+        // アニメーションが指の動きに 1:1 で追従するため
+        predictivePopEnterTransition = {
+            slideInHorizontally(
+                animationSpec = tween(Motion.SCREEN_TRANSITION_DURATION_MS, easing = LinearEasing),
+                initialOffsetX = { fullWidth -> -fullWidth }
+            )
+        },
+        predictivePopExitTransition = {
+            slideOutHorizontally(
+                animationSpec = tween(Motion.SCREEN_TRANSITION_DURATION_MS, easing = LinearEasing),
+                targetOffsetX = { fullWidth -> fullWidth }
+            )
+        }
     ) {
         composable<MainRoute>(
             // 順方向遷移（About へ）: 設定画面は左へスライドして退出する
