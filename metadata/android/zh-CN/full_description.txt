@@ -11,7 +11,7 @@ Misskey Sharer 是一款将 Android 分享面板接收到的文本，经确认�
 
 系统要求:
 - Android 8.0（API 26）或更高版本
-- Misskey v12.75 或更高版本（支持 MiAuth 的实例）
+- Misskey v12.27.0 或更高版本（支持 MiAuth 的实例）
 
 注意事项:
 - 仅支持文本分享（text/plain），不支持图片附件和多项分享

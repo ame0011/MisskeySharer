@@ -11,7 +11,7 @@ Misskey Sharerは、Androidの「共有」機能で受け取ったテキスト�
 
 動作要件:
 - Android 8.0（API 26）以上
-- Misskey v12.75以上（MiAuth対応インスタンス）
+- Misskey v12.27.0以上（MiAuth対応インスタンス）
 
 その他:
 - 対応する共有はテキスト（text/plain）のみ。画像添付や複数選択共有には未対応

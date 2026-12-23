@@ -11,7 +11,7 @@ Features:
 
 Requirements:
 - Android 8.0 (API 26) or later
-- Misskey v12.75 or later (an instance with MiAuth support)
+- Misskey v12.27.0 or later (an instance with MiAuth support)
 
 Notes:
 - Text sharing only (text/plain). Image attachments and multi-share are not supported
