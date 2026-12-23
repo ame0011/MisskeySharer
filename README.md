@@ -2,7 +2,7 @@
 
 <p align="center">
     <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/ame0011/MisskeySharer">
-        <img alt="Obtaniumでインストール" src="./docs/images/badge_obtainium.jxl" height="80">
+        <img alt="Obtainiumでインストール" src="./docs/images/badge_obtainium.jxl" height="80">
     </a>
 </p>
 
