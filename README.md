@@ -91,7 +91,7 @@ mise release
 | ファイル | 役割 |
 |---|---|
 | `ShareActivity.kt` | `ACTION_SEND`（`text/plain`）を受信。`SharedText` で本文を解決して共有確認画面へ渡す |
-| `MainActivity.kt` | 設定画面のエントリポイント。`MainScreen` / `AboutScreen` の遷移をNavigation Composeで管理 |
+| `MainActivity.kt` | 設定画面のエントリポイント。`MainScreen` / `AboutScreen` の遷移をNavigation Composeで管理（左右スライドの画面遷移とpredictive backジェスチャ対応） |
 | `MiAuthCallbackActivity.kt` | `misskeysharer://miauth` のリダイレクトを受け取る透過Activity。`AuthRepository` 経由でトークンを取得・保存して設定画面を開き終了する |
 | `MisskeySharerApplication.kt` | `AppContainer` を保持するApplication |
 | `AppContainer.kt` | アプリ共通のAPI・リポジトリ依存を組み立てる手動DIコンテナ |
@@ -112,7 +112,8 @@ mise release
 | `ui/MainViewModel.kt` | 設定画面のUI状態とアクション（認証開始、確認、連携解除、設定の保存） |
 | `ui/CommonUi.kt` | 公開範囲の選択行、ローカルのみトグル行、アカウントハンドル表示などの共通UI |
 | `ui/AboutScreen.kt` | アプリ情報・バージョン・ライセンス・OSSライセンス一覧（AboutLibraries） |
-| `ui/Theme.kt` | `AppTheme`。Android 12+ はダイナミックカラー、以下はMisskey風グリーン。ピュアブラック適用とWindow背景の同期 |
+| `ui/Motion.kt` | M3 Expressive風モーションの定数とヘルパー。画面遷移用イージング・時間、entranceアニメーション（下からスライド＋フェードイン、スタガー表示） |
+| `ui/Theme.kt` | `AppTheme`。Android 12+ はダイナミックカラー、以下はMisskey風グリーン。M3 Expressiveのモーションスキーム適用、ピュアブラックとWindow背景の同期 |
 | `ui/Color.kt` | ライト／ダーク・各コントラストレベルの配色定義（`ui/Theme.kt` から参照） |
 | `ui/Type.kt` | `Typography` 定義（現在はMaterial 3のデフォルト） |
 | `AndroidManifest.xml` | ランチャー／共有ターゲット／MiAuthコールバックの3Activityとintent-filter、`INTERNET` 権限を宣言 |
