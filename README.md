@@ -153,7 +153,7 @@ mise release
 9. GitHubでタグ `v<バージョン名>` からリリースを作成する
    - 署名入りAPK `app/build/outputs/apk/release/app-release.apk` を添付する
    - 「Set as the latest release」にチェック
-   - 変更内容を日本語と英語の両方で書く
+   - 変更内容を日本語・英語・中国語で書く
 
 #### 💡ヒント
 
