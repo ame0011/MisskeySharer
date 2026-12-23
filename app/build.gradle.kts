@@ -99,6 +99,8 @@ dependencies {
     // Jetpack Compose (BOMでバージョン管理)
     implementation(platform(libs.compose.bom))
     implementation(libs.compose.ui)
+    // アニメーション (AnimatedContent / AnimatedVisibility 等)。画面遷移・状態変化モーションで使用
+    implementation(libs.compose.animation)
     implementation(libs.compose.ui.tooling.preview)
     implementation(libs.compose.material3)
     // Material Symbols (Rounded スタイルの vector 群)。非推奨となった material-icons-core の代替。

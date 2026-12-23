@@ -5,6 +5,7 @@ import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.MotionScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.dynamicDarkColorScheme
@@ -145,8 +146,8 @@ fun AppTheme(
   }
 
   // Compose の配色と Window 背景を同期させる。
-  // NavHost の既定遷移はクロスフェードのため、両画面が半透明になった隙間に
-  // Window 背景が露出する。ライト背景のままだとダークモード時に一瞬白く見える。
+  // 遷移中などに両画面が半透明になる隙間に Window 背景が露出すると、
+  // ライト背景のままだとダークモード時に一瞬白く見えるため。
   val context = LocalContext.current
   DisposableEffect(context, colorScheme.background) {
       (context as? Activity)?.window?.setBackgroundDrawable(
@@ -157,6 +158,9 @@ fun AppTheme(
 
   MaterialTheme(
     colorScheme = colorScheme,
+    // Material Design 3 Expressive のモーションスキーム。
+    // スプリングベースの空間モーション（適度なバウンス付き）を全M3コンポーネントに適用する。
+    motionScheme = MotionScheme.expressive(),
     typography = AppTypography,
     content = content
   )
