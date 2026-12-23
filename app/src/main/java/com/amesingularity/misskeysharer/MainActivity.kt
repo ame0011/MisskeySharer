@@ -4,6 +4,9 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -13,6 +16,7 @@ import androidx.navigation.compose.rememberNavController
 import com.amesingularity.misskeysharer.ui.AboutScreen
 import com.amesingularity.misskeysharer.ui.AppTheme
 import com.amesingularity.misskeysharer.ui.MainScreen
+import com.amesingularity.misskeysharer.ui.Motion
 import kotlinx.serialization.Serializable
 
 /** 設定・認証を行うメイン画面 */
@@ -45,7 +49,28 @@ private fun MainApp() {
         startDestination = MainRoute,
         modifier = Modifier.fillMaxSize()
     ) {
-        composable<MainRoute> {
+        composable<MainRoute>(
+            // 順方向遷移（About へ）: 設定画面は左へスライドして退出する
+            exitTransition = {
+                slideOutHorizontally(
+                    animationSpec = tween(
+                        Motion.SCREEN_TRANSITION_DURATION_MS,
+                        easing = Motion.EMPHASIZED_ACCELERATE_EASING
+                    ),
+                    targetOffsetX = { fullWidth -> -fullWidth }
+                )
+            },
+            // 後方遷移（About から戻る）: 設定画面は左からスライドインする
+            popEnterTransition = {
+                slideInHorizontally(
+                    animationSpec = tween(
+                        Motion.SCREEN_TRANSITION_DURATION_MS,
+                        easing = Motion.EMPHASIZED_DECELERATE_EASING
+                    ),
+                    initialOffsetX = { fullWidth -> -fullWidth }
+                )
+            }
+        ) {
             MainScreen(onAbout = {
                 navController.navigate(AboutRoute) {
                     // ボタン2連続タップなどでAbout画面が複数積み重なるの(多重遷移)を防ぐ
@@ -53,7 +78,28 @@ private fun MainApp() {
                 }
             })
         }
-        composable<AboutRoute> {
+        composable<AboutRoute>(
+            // 順方向遷移（Main から）: About画面は右からスライドインする
+            enterTransition = {
+                slideInHorizontally(
+                    animationSpec = tween(
+                        Motion.SCREEN_TRANSITION_DURATION_MS,
+                        easing = Motion.EMPHASIZED_DECELERATE_EASING
+                    ),
+                    initialOffsetX = { fullWidth -> fullWidth }
+                )
+            },
+            // 後方遷移（About を pop）: About画面は右へスライドして退出する
+            popExitTransition = {
+                slideOutHorizontally(
+                    animationSpec = tween(
+                        Motion.SCREEN_TRANSITION_DURATION_MS,
+                        easing = Motion.EMPHASIZED_ACCELERATE_EASING
+                    ),
+                    targetOffsetX = { fullWidth -> fullWidth }
+                )
+            }
+        ) {
             AboutScreen(onBack = { navController.popBackStack() })
         }
     }
