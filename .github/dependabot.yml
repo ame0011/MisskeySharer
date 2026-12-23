@@ -1,0 +1,34 @@
+# Dependabot による依存関係の自動更新設定
+# https://docs.github.com/en/code-security/dependabot/dependabot-version-updates
+
+version: 2
+updates:
+  # Gradle 依存（gradle/libs.versions.toml のバージョンカタログ、
+  # build.gradle.kts、gradle/wrapper/gradle-wrapper.properties の Gradle 本体）
+  - package-ecosystem: gradle
+    directory: "/"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 10
+    groups:
+      # minor/patch 更新は1本のPRにまとめる。
+      # major 更新（AGP・Kotlin・Gradle 本体など）は個別のPRとして注意を促す。
+      gradle-minor-patch:
+        patterns:
+          - "*"
+        update-types:
+          - minor
+          - patch
+
+  # GitHub Actions（.github/workflows/*.yml で使うアクションのバージョン）
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: weekly
+    groups:
+      actions-minor-patch:
+        patterns:
+          - "*"
+        update-types:
+          - minor
+          - patch
