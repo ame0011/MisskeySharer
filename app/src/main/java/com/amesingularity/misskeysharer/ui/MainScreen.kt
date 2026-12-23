@@ -3,6 +3,15 @@ package com.amesingularity.misskeysharer.ui
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.widget.Toast
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -44,6 +53,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
@@ -108,6 +118,17 @@ fun MainScreen(onAbout: () -> Unit = {}) {
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
 
+    // アカウントカードの表示状態（AnimatedContent の遷移ターゲット）
+    val accountCardState = when {
+        !uiState.isLoaded -> AccountCardState.Loading
+        uiState.account == null -> AccountCardState.NotLinked
+        else -> AccountCardState.Linked
+    }
+
+    // MaterialTheme.motionScheme は @Composable コンテキストでのみ読み取れるため、
+    // transitionSpec などの非 composable ラムダ内から参照するローカル値に保持する
+    val motionScheme = MaterialTheme.motionScheme
+
     Scaffold(
         topBar = {
             TopAppBar(
@@ -134,107 +155,140 @@ fun MainScreen(onAbout: () -> Unit = {}) {
             verticalArrangement = Arrangement.spacedBy(24.dp)
         ) {
             // ================= アカウント =================
-            SettingsSection(stringResource(R.string.account_title)) {
+            SettingsSection(stringResource(R.string.account_title), index = 0) {
                 Card(modifier = Modifier.fillMaxWidth()) {
-                    Column(
-                        modifier = Modifier.padding(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
-                        val acc = uiState.account
-                        if (!uiState.isLoaded) {
-                            Box(
-                                modifier = Modifier.fillMaxWidth(),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                CircularProgressIndicator(modifier = Modifier.size(24.dp))
-                            }
-                        } else if (acc == null) {
-                            Text(
-                                stringResource(R.string.account_not_connected),
-                                style = MaterialTheme.typography.bodyMedium
+                    // ロード中 / 未連携 / 連携済みの切り替えをフェード+小幅スライドで遷移させる
+                    AnimatedContent(
+                        targetState = accountCardState,
+                        transitionSpec = {
+                            (
+                                fadeIn(motionScheme.defaultEffectsSpec()) +
+                                    slideInVertically(motionScheme.fastSpatialSpec()) { it / 8 }
+                                ) togetherWith (
+                                fadeOut(motionScheme.defaultEffectsSpec()) +
+                                    slideOutVertically(motionScheme.fastSpatialSpec()) { -it / 8 }
                             )
-                            // 「認証する」ボタンとIMEのDoneアクションで共有する
-                            val onStartAuth = {
-                                if (!uiState.checking) {
-                                    mainViewModel.startAuth(
-                                        requiredMessage = toastInstanceUrlRequired,
-                                        invalidMessage = toastInstanceUrlInvalid,
-                                        browserNotFoundMessage = toastBrowserNotFound,
-                                    )
-                                }
-                            }
-                            OutlinedTextField(
-                                value = uiState.instanceInput,
-                                onValueChange = mainViewModel::onInstanceInputChange,
-                                label = { Text(stringResource(R.string.instance_url_label)) },
-                                placeholder = { Text(stringResource(R.string.instance_url_placeholder)) },
-                                singleLine = true,
-                                keyboardOptions = KeyboardOptions(
-                                    keyboardType = KeyboardType.Uri,
-                                    imeAction = ImeAction.Done
-                                ),
-                                keyboardActions = KeyboardActions(
-                                    onDone = { onStartAuth() }
-                                ),
-                                enabled = !uiState.checking,
-                                modifier = Modifier.fillMaxWidth()
-                            )
-                            Button(
-                                onClick = onStartAuth,
-                                enabled = !uiState.checking && uiState.instanceInput.isNotBlank(),
-                                modifier = Modifier.fillMaxWidth()
-                            ) {
-                                Text(stringResource(R.string.auth_button))
-                            }
-
-                            if (uiState.pendingAuth != null) {
-                                Text(
-                                    stringResource(R.string.auth_pending_hint),
-                                    style = MaterialTheme.typography.bodySmall
-                                )
-                                OutlinedButton(
-                                    onClick = {
-                                        mainViewModel.checkAuth(
-                                            loggedInMessage = toastLoggedIn,
-                                            errorFormat = errorAuthCheckFormat,
-                                            formatError = { e -> errorDetailForDisplay(context, e) },
-                                        )
-                                    },
-                                    enabled = !uiState.checking,
-                                    modifier = Modifier.fillMaxWidth()
-                                ) {
-                                    if (uiState.checking) {
-                                        CircularProgressIndicator(modifier = Modifier.size(18.dp))
-                                        Spacer(Modifier.size(8.dp))
+                        },
+                        label = "accountCard"
+                    ) { state ->
+                        Column(
+                            modifier = Modifier.padding(16.dp),
+                            verticalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            when (state) {
+                                AccountCardState.Loading -> {
+                                    Box(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        CircularProgressIndicator(modifier = Modifier.size(24.dp))
                                     }
-                                    Text(stringResource(R.string.check_auth_button))
                                 }
-                                TextButton(
-                                    onClick = mainViewModel::onCancelPendingAuth,
-                                    modifier = Modifier.fillMaxWidth()
-                                ) {
-                                    Text(stringResource(R.string.cancel_auth_button))
+
+                                AccountCardState.NotLinked -> {
+                                    Text(
+                                        stringResource(R.string.account_not_connected),
+                                        style = MaterialTheme.typography.bodyMedium
+                                    )
+                                    // 「認証する」ボタンとIMEのDoneアクションで共有する
+                                    val onStartAuth = {
+                                        if (!uiState.checking) {
+                                            mainViewModel.startAuth(
+                                                requiredMessage = toastInstanceUrlRequired,
+                                                invalidMessage = toastInstanceUrlInvalid,
+                                                browserNotFoundMessage = toastBrowserNotFound,
+                                            )
+                                        }
+                                    }
+                                    OutlinedTextField(
+                                        value = uiState.instanceInput,
+                                        onValueChange = mainViewModel::onInstanceInputChange,
+                                        label = { Text(stringResource(R.string.instance_url_label)) },
+                                        placeholder = { Text(stringResource(R.string.instance_url_placeholder)) },
+                                        singleLine = true,
+                                        keyboardOptions = KeyboardOptions(
+                                            keyboardType = KeyboardType.Uri,
+                                            imeAction = ImeAction.Done
+                                        ),
+                                        keyboardActions = KeyboardActions(
+                                            onDone = { onStartAuth() }
+                                        ),
+                                        enabled = !uiState.checking,
+                                        modifier = Modifier.fillMaxWidth()
+                                    )
+                                    Button(
+                                        onClick = onStartAuth,
+                                        enabled = !uiState.checking && uiState.instanceInput.isNotBlank(),
+                                        modifier = Modifier.fillMaxWidth()
+                                    ) {
+                                        Text(stringResource(R.string.auth_button))
+                                    }
+
+                                    // 認証待ちブロックは展開/畳み込みアニメーションで表示・非表示にする
+                                    AnimatedVisibility(
+                                        visible = uiState.pendingAuth != null,
+                                        enter = fadeIn(MaterialTheme.motionScheme.defaultEffectsSpec()) +
+                                            expandVertically(MaterialTheme.motionScheme.defaultSpatialSpec()),
+                                        exit = fadeOut(MaterialTheme.motionScheme.defaultEffectsSpec()) +
+                                            shrinkVertically(MaterialTheme.motionScheme.defaultSpatialSpec()),
+                                        label = "pendingAuth"
+                                    ) {
+                                        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                                            Text(
+                                                stringResource(R.string.auth_pending_hint),
+                                                style = MaterialTheme.typography.bodySmall
+                                            )
+                                            OutlinedButton(
+                                                onClick = {
+                                                    mainViewModel.checkAuth(
+                                                        loggedInMessage = toastLoggedIn,
+                                                        errorFormat = errorAuthCheckFormat,
+                                                        formatError = { e -> errorDetailForDisplay(context, e) },
+                                                    )
+                                                },
+                                                enabled = !uiState.checking,
+                                                modifier = Modifier.fillMaxWidth()
+                                            ) {
+                                                if (uiState.checking) {
+                                                    CircularProgressIndicator(modifier = Modifier.size(18.dp))
+                                                    Spacer(Modifier.size(8.dp))
+                                                }
+                                                Text(stringResource(R.string.check_auth_button))
+                                            }
+                                            TextButton(
+                                                onClick = mainViewModel::onCancelPendingAuth,
+                                                modifier = Modifier.fillMaxWidth()
+                                            ) {
+                                                Text(stringResource(R.string.cancel_auth_button))
+                                            }
+                                        }
+                                    }
                                 }
-                            }
-                        } else {
-                            Text(
-                                accountHandle(acc.username, acc.instance),
-                                style = MaterialTheme.typography.bodyLarge
-                            )
-                            Text(
-                                stringResource(R.string.account_connected),
-                                style = MaterialTheme.typography.bodySmall
-                            )
-                            // 破壊的操作なので error ロールで塗る（error/onError は M3 がコントラストを保証するペア）
-                            Button(
-                                onClick = mainViewModel::onShowClearConfirm,
-                                colors = ButtonDefaults.buttonColors(
-                                    containerColor = MaterialTheme.colorScheme.error,
-                                    contentColor = MaterialTheme.colorScheme.onError
-                                ),
-                                modifier = Modifier.fillMaxWidth()
-                            ) {
-                                Text(stringResource(R.string.unlink_button))
+
+                                AccountCardState.Linked -> {
+                                    val acc = uiState.account
+                                    if (acc != null) {
+                                        Text(
+                                            accountHandle(acc.username, acc.instance),
+                                            style = MaterialTheme.typography.bodyLarge
+                                        )
+                                        Text(
+                                            stringResource(R.string.account_connected),
+                                            style = MaterialTheme.typography.bodySmall
+                                        )
+                                        // 破壊的操作なので error ロールで塗る（error/onError は M3 がコントラストを保証するペア）
+                                        Button(
+                                            onClick = mainViewModel::onShowClearConfirm,
+                                            colors = ButtonDefaults.buttonColors(
+                                                containerColor = MaterialTheme.colorScheme.error,
+                                                contentColor = MaterialTheme.colorScheme.onError
+                                            ),
+                                            modifier = Modifier.fillMaxWidth()
+                                        ) {
+                                            Text(stringResource(R.string.unlink_button))
+                                        }
+                                    }
+                                }
                             }
                         }
                     }
@@ -242,7 +296,7 @@ fun MainScreen(onAbout: () -> Unit = {}) {
             }
 
             // ================= 投稿のデフォルト設定 =================
-            SettingsSection(stringResource(R.string.defaults_title)) {
+            SettingsSection(stringResource(R.string.defaults_title), index = 1) {
                 Card(modifier = Modifier.fillMaxWidth()) {
                     Column {
                         Text(
@@ -265,7 +319,7 @@ fun MainScreen(onAbout: () -> Unit = {}) {
             }
 
             // ================= 使い方 =================
-            SettingsSection(stringResource(R.string.howto_title)) {
+            SettingsSection(stringResource(R.string.howto_title), index = 2) {
                 Card(modifier = Modifier.fillMaxWidth()) {
                     Column(
                         modifier = Modifier.padding(16.dp),
@@ -288,7 +342,7 @@ fun MainScreen(onAbout: () -> Unit = {}) {
             }
 
             // ================= 外観 =================
-            SettingsSection(stringResource(R.string.appearance_title)) {
+            SettingsSection(stringResource(R.string.appearance_title), index = 3) {
                 Card(modifier = Modifier.fillMaxWidth()) {
                     Column {
                         Row(
@@ -348,10 +402,22 @@ fun MainScreen(onAbout: () -> Unit = {}) {
     }
 }
 
-/** 見出しとカードで構成される設定セクション。見出しはカードの左端（画面端から16dp）に揃える */
+/**
+ * 見出しとカードで構成される設定セクション。見出しはカードの左端（画面端から16dp）に揃える。
+ *
+ * [index] 番目のセクションとしてスタガー entrance アニメーション
+ * （フェードイン＋下からスライドアップ）で表示される。
+ */
 @Composable
-private fun SettingsSection(title: String, content: @Composable () -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+private fun SettingsSection(title: String, index: Int, content: @Composable () -> Unit) {
+    val entrance = rememberEntranceAnimatable(index * Motion.STAGGER_DELAY_MS)
+    Column(
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+        modifier = Modifier.graphicsLayer {
+            alpha = entrance.value
+            translationY = (1f - entrance.value) * Motion.ENTRANCE_SLIDE_DP.dp.toPx()
+        }
+    ) {
         Text(
             title,
             style = MaterialTheme.typography.titleMedium,
@@ -359,4 +425,16 @@ private fun SettingsSection(title: String, content: @Composable () -> Unit) {
         )
         content()
     }
+}
+
+/** アカウントカードの表示状態 */
+private enum class AccountCardState {
+    /** アカウント情報の読み込み中 */
+    Loading,
+
+    /** 未連携（インスタンスURL入力・認証） */
+    NotLinked,
+
+    /** 連携済み */
+    Linked
 }

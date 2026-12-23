@@ -22,6 +22,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -47,6 +48,9 @@ fun AboutScreen(onBack: () -> Unit) {
         }.getOrNull()
     }
     val libraries by produceLibraries(R.raw.aboutlibraries)
+
+    // ヘッダーカードの entrance アニメーション（フェードイン＋下からスライドアップ）
+    val entrance = rememberEntranceAnimatable()
 
     // clickable の lambda 内では composable 関数を使えないため、文言は合成中に取得しておく
     val repositoryUrl = stringResource(R.string.about_repository_url)
@@ -88,6 +92,10 @@ fun AboutScreen(onBack: () -> Unit) {
                             .padding(horizontal = 16.dp)
                             .fillMaxWidth()
                             .padding(bottom = 12.dp)
+                            .graphicsLayer {
+                                alpha = entrance.value
+                                translationY = (1f - entrance.value) * Motion.ENTRANCE_SLIDE_DP.dp.toPx()
+                            }
                     ) {
                         Column(
                             modifier = Modifier.padding(16.dp),
