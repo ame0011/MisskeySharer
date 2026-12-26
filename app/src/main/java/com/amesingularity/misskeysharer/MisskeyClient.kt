@@ -51,12 +51,15 @@ object MisskeyClient : MisskeyApi {
      * MiAuth認証ページのURLを組み立てる。
      * ブラウザで「許可する」を押すと misskeysharer://miauth に
      * ?session=<uuid>&instance=<instance> 付きでリダイレクトされる。
+     *
+     * 権限は write:notes（ノート投稿）に加え read:account（アカウント情報閲覧）を要求する。
+     * read:account は /api/i からのアバター再取得に必要。permission は逗号区切り。
      */
     override fun miAuthUrl(instance: String, session: String): String {
         val instanceEncoded = URLEncoder.encode(instance, "UTF-8")
         val callback = URLEncoder.encode("$CALLBACK_URL?instance=$instanceEncoded", "UTF-8")
         val name = URLEncoder.encode(APP_NAME, "UTF-8")
-        return "$instance/miauth/$session?name=$name&permission=write:notes&callback=$callback"
+        return "$instance/miauth/$session?name=$name&permission=write:notes,read:account&callback=$callback"
     }
 
     /**

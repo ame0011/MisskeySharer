@@ -12,7 +12,8 @@ class MisskeyClientTest {
     fun buildsUrlWithInstanceAndSession() {
         val url = MisskeyClient.miAuthUrl("https://misskey.io", "abc-123")
         assertTrue(url.startsWith("https://misskey.io/miauth/abc-123?"))
-        assertTrue(url.contains("permission=write:notes"))
+        // write:notes（投稿）+ read:account（/api/i からのアバター再取得）の両方を逗号区切りで要求する
+        assertTrue(url.contains("permission=write:notes,read:account"))
     }
 
     @Test
