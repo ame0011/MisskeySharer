@@ -28,7 +28,9 @@ class NetworkErrorException(val detail: String?, cause: Throwable? = null) :
 /** MiAuth check の結果 */
 data class MiAuthResult(
     val token: String,
-    val username: String?
+    val username: String?,
+    /** プロフィール画像のURL。表示用。サーバーが返さない場合はnull */
+    val avatarUrl: String? = null,
 )
 
 /** Misskey API クライアント (MiAuth確認 / ノート作成) */
@@ -115,7 +117,8 @@ object MisskeyClient : MisskeyApi {
         if (json.optBoolean("ok", false) && token.isNotEmpty()) {
             val user = json.optJSONObject("user")
             val username = user?.optString("username")?.takeIf { it.isNotEmpty() }
-            return MiAuthResult(token = token, username = username)
+            val avatarUrl = user?.optString("avatarUrl")?.takeIf { it.isNotEmpty() }
+            return MiAuthResult(token = token, username = username, avatarUrl = avatarUrl)
         }
         throw NotAuthorizedException()
     }

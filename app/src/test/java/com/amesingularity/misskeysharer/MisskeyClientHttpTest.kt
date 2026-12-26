@@ -37,11 +37,11 @@ class MisskeyClientHttpTest {
     private fun instanceUrl(): String = server.url("/").toString().trimEnd('/')
 
     @Test
-    fun checkMiAuth_returnsTokenAndUsername() = runBlocking {
+    fun checkMiAuth_returnsTokenUsernameAndAvatar() = runBlocking {
         server.enqueue(
             MockResponse.Builder()
                 .code(200)
-                .body("""{"ok":true,"token":"tk-1","user":{"username":"alice"}}""")
+                .body("""{"ok":true,"token":"tk-1","user":{"username":"alice","avatarUrl":"https://example.com/a.png"}}""")
                 .build()
         )
 
@@ -49,6 +49,7 @@ class MisskeyClientHttpTest {
 
         assertEquals("tk-1", result.token)
         assertEquals("alice", result.username)
+        assertEquals("https://example.com/a.png", result.avatarUrl)
         val request = server.takeRequest()
         assertEquals("/api/miauth/session-1/check", request.url.encodedPath)
         assertEquals("POST", request.method)

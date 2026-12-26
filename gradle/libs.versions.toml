@@ -17,6 +17,7 @@ lifecycle = "2.11.1"
 datastorePreferences = "1.3.0"
 kotlinxCoroutines = "1.11.0"
 okhttp = "5.5.1"
+coil = "3.7.0"
 junit = "4.13.2"
 robolectric = "4.18.1"
 
@@ -38,6 +39,10 @@ kotlinx-serialization-json = { group = "org.jetbrains.kotlinx", name = "kotlinx-
 kotlinx-coroutines-android = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-android", version.ref = "kotlinxCoroutines" }
 okhttp = { group = "com.squareup.okhttp3", name = "okhttp", version.ref = "okhttp" }
 mockwebserver3 = { group = "com.squareup.okhttp3", name = "mockwebserver3", version.ref = "okhttp" }
+# アカウントアバター等の画像読み込み（Coil 3）。ネットワーク読み込みにcoil-network-okhttpが必要。
+# coil-network-okhttpはOkHttp 4.12.1を要求するが、Gradleの競合解決でプロジェクトのOkHttp 5.5.1に統一される。
+coil-compose = { group = "io.coil-kt.coil3", name = "coil-compose", version.ref = "coil" }
+coil-network-okhttp = { group = "io.coil-kt.coil3", name = "coil-network-okhttp", version.ref = "coil" }
 aboutlibraries-compose-m3 = { group = "com.mikepenz", name = "aboutlibraries-compose-m3", version.ref = "aboutlibraries" }
 junit = { group = "junit", name = "junit", version.ref = "junit" }
 robolectric = { group = "org.robolectric", name = "robolectric", version.ref = "robolectric" }

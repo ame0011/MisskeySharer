@@ -36,7 +36,7 @@ class AuthRepository(
 
         try {
             val result = misskeyApi.checkMiAuth(instance, session)
-            accountRepository.saveAccount(instance, result.token, result.username)
+            accountRepository.saveAccount(instance, result.token, result.username, result.avatarUrl)
             return MiAuthCheckResult.Success(result)
         } catch (e: CancellationException) {
             throw e

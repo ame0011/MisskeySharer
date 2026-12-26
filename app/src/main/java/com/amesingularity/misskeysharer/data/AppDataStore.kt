@@ -14,6 +14,7 @@ internal object SettingsKeys {
     val INSTANCE = stringPreferencesKey("instance")
     val TOKEN = stringPreferencesKey("token")
     val USERNAME = stringPreferencesKey("username")
+    val AVATAR_URL = stringPreferencesKey("avatar_url")
     val PENDING_INSTANCE = stringPreferencesKey("pending_instance")
     val PENDING_SESSION = stringPreferencesKey("pending_session")
     val DEFAULT_VISIBILITY = stringPreferencesKey("default_visibility")

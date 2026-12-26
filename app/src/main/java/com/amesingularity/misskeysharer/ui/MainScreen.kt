@@ -11,6 +11,7 @@ import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -24,6 +25,7 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -55,7 +57,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
@@ -68,6 +72,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.viewmodel.compose.viewModel
+import coil3.compose.AsyncImage
 import com.amesingularity.misskeysharer.MisskeySharerApplication
 import com.amesingularity.misskeysharer.R
 import com.amesingularity.misskeysharer.errorDetailForDisplay
@@ -75,6 +80,7 @@ import io.github.hlcaptain.symbols.material.Icons
 import io.github.hlcaptain.symbols.material.rounded.vectors.Check
 import io.github.hlcaptain.symbols.material.rounded.vectors.Close
 import io.github.hlcaptain.symbols.material.rounded.vectors.Info
+import io.github.hlcaptain.symbols.material.rounded.vectors.Person
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -280,14 +286,22 @@ fun MainScreen(onAbout: () -> Unit = {}) {
                                 AccountCardState.Linked -> {
                                     val acc = uiState.account
                                     if (acc != null) {
-                                        Text(
-                                            accountHandle(acc.username, acc.instance),
-                                            style = MaterialTheme.typography.bodyLarge
-                                        )
-                                        Text(
-                                            stringResource(R.string.account_connected),
-                                            style = MaterialTheme.typography.bodySmall
-                                        )
+                                        Row(
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.spacedBy(12.dp)
+                                        ) {
+                                            AccountAvatar(avatarUrl = acc.avatarUrl)
+                                            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                                Text(
+                                                    accountHandle(acc.username, acc.instance),
+                                                    style = MaterialTheme.typography.bodyLarge
+                                                )
+                                                Text(
+                                                    stringResource(R.string.account_connected),
+                                                    style = MaterialTheme.typography.bodySmall
+                                                )
+                                            }
+                                        }
                                         // 破壊的操作なので error ロールで塗る（error/onError は M3 がコントラストを保証するペア）
                                         Button(
                                             onClick = mainViewModel::onShowClearConfirm,
@@ -436,6 +450,36 @@ private fun SettingsSection(title: String, index: Int, content: @Composable () -
             fontWeight = FontWeight.Bold
         )
         content()
+    }
+}
+
+/**
+ * アカウントアバター。URLが無い・読み込み中・失敗時は人型アイコンのプレースホルダを示す。
+ * 読み込み成功時はAsyncImageがプレースホルダを覆う。
+ */
+@Composable
+private fun AccountAvatar(avatarUrl: String?) {
+    Box(
+        modifier = Modifier
+            .size(40.dp)
+            .clip(CircleShape)
+            .background(MaterialTheme.colorScheme.surfaceVariant),
+        contentAlignment = Alignment.Center
+    ) {
+        Icon(
+            imageVector = Icons.Rounded.Filled.Person,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.size(24.dp)
+        )
+        if (!avatarUrl.isNullOrBlank()) {
+            AsyncImage(
+                model = avatarUrl,
+                contentDescription = null,
+                modifier = Modifier.fillMaxSize(),
+                contentScale = ContentScale.Crop
+            )
+        }
     }
 }
 

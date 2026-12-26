@@ -15,11 +15,20 @@ import org.robolectric.RobolectricTestRunner
 class ParseCheckResponseTest {
 
     @Test
-    fun authorizedOn200ReturnsTokenAndUsername() {
-        val body = """{"ok":true,"token":"tk-1","user":{"username":"alice"}}"""
+    fun authorizedOn200ReturnsTokenUsernameAndAvatar() {
+        val body = """{"ok":true,"token":"tk-1","user":{"username":"alice","avatarUrl":"https://example.com/a.png"}}"""
         val result = MisskeyClient.parseCheckResponse(200, body)
         assertEquals("tk-1", result.token)
         assertEquals("alice", result.username)
+        assertEquals("https://example.com/a.png", result.avatarUrl)
+    }
+
+    @Test
+    fun avatarUrlIsNullWhenServerOmitsIt() {
+        // サーバーが avatarUrl を返さない場合は null（UI側でプレースホルダを表示する）
+        val body = """{"ok":true,"token":"tk-1","user":{"username":"alice"}}"""
+        val result = MisskeyClient.parseCheckResponse(200, body)
+        assertEquals(null, result.avatarUrl)
     }
 
     @Test

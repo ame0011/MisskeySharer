@@ -20,6 +20,7 @@ class AccountRepository(context: Context) {
             instance = InstanceUrl.normalize(instance),
             token = token,
             username = prefs[SettingsKeys.USERNAME],
+            avatarUrl = prefs[SettingsKeys.AVATAR_URL],
         )
     }
 
@@ -31,11 +32,12 @@ class AccountRepository(context: Context) {
 
     suspend fun getAccount(): Account? = accountFlow.first()
 
-    suspend fun saveAccount(instance: String, token: String, username: String?) {
+    suspend fun saveAccount(instance: String, token: String, username: String?, avatarUrl: String?) {
         dataStore.edit { prefs ->
             prefs[SettingsKeys.INSTANCE] = InstanceUrl.normalize(instance)
             prefs[SettingsKeys.TOKEN] = token
             if (username == null) prefs.remove(SettingsKeys.USERNAME) else prefs[SettingsKeys.USERNAME] = username
+            if (avatarUrl == null) prefs.remove(SettingsKeys.AVATAR_URL) else prefs[SettingsKeys.AVATAR_URL] = avatarUrl
             // 認証が完了したので保留状態はクリア
             prefs.remove(SettingsKeys.PENDING_INSTANCE)
             prefs.remove(SettingsKeys.PENDING_SESSION)
@@ -47,6 +49,7 @@ class AccountRepository(context: Context) {
             prefs.remove(SettingsKeys.INSTANCE)
             prefs.remove(SettingsKeys.TOKEN)
             prefs.remove(SettingsKeys.USERNAME)
+            prefs.remove(SettingsKeys.AVATAR_URL)
         }
     }
 

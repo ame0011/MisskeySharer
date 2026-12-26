@@ -119,6 +119,11 @@ dependencies {
     // Misskey API (HTTP) 通信用
     implementation(libs.okhttp)
 
+    // 画像読み込み（アカウントアバター等）。ネットワーク読み込みにcoil-network-okhttpが必要。
+    // OkHttpは競合解決でプロジェクトの5.5.1に統一される（CoilはOkHttp 5とバイナリ互換）。
+    implementation(libs.coil.compose)
+    implementation(libs.coil.network.okhttp)
+
     // Aboutページでのライセンス一覧表示
     implementation(libs.aboutlibraries.compose.m3)
 
