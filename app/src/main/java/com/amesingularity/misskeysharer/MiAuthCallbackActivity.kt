@@ -56,6 +56,19 @@ class MiAuthCallbackActivity : ComponentActivity() {
                 return@launch
             }
 
+            // pendingが存在する場合は本アプリが生成したセッションのみ受け付ける。
+            // 外部から細工されたディープリンクのsessionをpendingのinstanceに対してcheck
+            // させて、攻撃者のトークンがこの端末のアカウントとして保存されるのを防ぐため
+            if (pending != null && session != pending.second) {
+                Toast.makeText(
+                    this@MiAuthCallbackActivity,
+                    getString(R.string.error_callback_read_failed),
+                    Toast.LENGTH_LONG
+                ).show()
+                finish()
+                return@launch
+            }
+
             val result = try {
                 authRepository.completeMiAuth(instance, session)
             } catch (e: CancellationException) {
