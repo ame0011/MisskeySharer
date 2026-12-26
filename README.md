@@ -133,7 +133,7 @@ mise release
 
 - 対応する共有はテキスト（`text/plain`）のみ。画像添付や `ACTION_SEND_MULTIPLE` は未対応。
 - 共有シート上部に候補を出すDirectShare（Sharing Shortcuts）は未実装。
-- 文字数上限はMisskeyの標準実装で3000文字（Unicodeコードポイント）に固定されています。超過した場合はAPIのエラーをToastで表示します。
+- 文字数上限はMisskeyの標準実装で3000文字（Unicodeコードポイント）に固定されています。超過した場合は投稿できません。
 - 拡張例: 複数アカウント切替、CW（注釈）入力、投稿履歴、投稿に失敗した下書きのキュー保存。
 
 ### リリース方法
