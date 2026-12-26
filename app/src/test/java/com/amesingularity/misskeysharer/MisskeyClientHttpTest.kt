@@ -102,6 +102,54 @@ class MisskeyClientHttpTest {
     }
 
     @Test
+    fun fetchAvatarUrl_postsTokenAndReturnsAvatar() = runBlocking {
+        server.enqueue(
+            MockResponse.Builder()
+                .code(200)
+                .body("""{"id":"abc","username":"alice","avatarUrl":"https://example.com/a.png"}""")
+                .build()
+        )
+
+        val result = MisskeyClient.fetchAvatarUrl(instanceUrl(), "token-1")
+
+        assertEquals("https://example.com/a.png", result)
+        val request = server.takeRequest()
+        assertEquals("/api/i", request.url.encodedPath)
+        assertEquals("POST", request.method)
+        assertTrue(request.body?.utf8().orEmpty().contains("\"i\":\"token-1\""))
+    }
+
+    @Test
+    fun fetchAvatarUrl_returnsNullWhenServerOmitsAvatar() = runBlocking {
+        server.enqueue(
+            MockResponse.Builder()
+                .code(200)
+                .body("""{"id":"abc","username":"alice"}""")
+                .build()
+        )
+
+        assertEquals(null, MisskeyClient.fetchAvatarUrl(instanceUrl(), "token-1"))
+    }
+
+    @Test
+    fun fetchAvatarUrl_throwsMisskeyExceptionOnApiError() = runBlocking {
+        server.enqueue(
+            MockResponse.Builder()
+                .code(401)
+                .body("""{"error":{"message":"Invalid token"}}""")
+                .build()
+        )
+
+        try {
+            MisskeyClient.fetchAvatarUrl(instanceUrl(), "token-1")
+            fail("MisskeyException expected")
+        } catch (e: MisskeyException) {
+            assertEquals("Invalid token", e.message)
+            assertTrue(e !is NetworkErrorException)
+        }
+    }
+
+    @Test
     fun createNote_postsPayloadAndAcceptsSuccess() = runBlocking {
         server.enqueue(
             MockResponse.Builder()

@@ -124,6 +124,54 @@ object MisskeyClient : MisskeyApi {
     }
 
     /**
+     * `/api/i` で現在のアカウントのプロフィール画像URLを取得する。
+     * 失敗時は MisskeyException（トークン無効・サーバー障害など）。
+     */
+    override suspend fun fetchAvatarUrl(instance: String, token: String): String? =
+        withContext(Dispatchers.IO) {
+            val payload = JSONObject().apply { put("i", token) }
+            val request = Request.Builder()
+                .url("$instance/api/i")
+                .post(payload.toString().toRequestBody(jsonMediaType))
+                .build()
+
+            try {
+                http.newCall(request).execute().use { response ->
+                    parseAvatarUrlResponse(response.code, response.body.string())
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: MisskeyException) {
+                throw e
+            } catch (e: Exception) {
+                throw NetworkErrorException(e.message, e)
+            }
+        }
+
+    /**
+     * `/api/i` のステータスコードとボディから avatarUrl を判定する。
+     * レスポンスは User オブジェクト（MeDetailed）そのもので、avatarUrl はトップレベルフィールド。
+     * サーバーが avatarUrl を返さない場合（アバター未設定）は null。
+     */
+    internal fun parseAvatarUrlResponse(code: Int, body: String): String? {
+        val json = try {
+            JSONObject(body)
+        } catch (e: Throwable) {
+            // parseCheckResponse と同じく Throwable を捕捉して「JSONでない」として扱う
+            null
+        }
+
+        if (code !in 200..299) {
+            throw MisskeyException(parseApiError(body, code))
+        }
+
+        // 2xx なのに JSON でないのはプロキシ等の通信異常とみなす
+        if (json == null) throw NetworkErrorException("invalid response")
+
+        return json.optString("avatarUrl").takeIf { it.isNotEmpty() }
+    }
+
+    /**
      * /api/notes/create でノートを投稿する。
      * 失敗時は MisskeyException。
      *

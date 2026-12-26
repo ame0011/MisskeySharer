@@ -62,6 +62,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -100,6 +101,8 @@ fun MainScreen(onAbout: () -> Unit = {}) {
     val toastBrowserNotFound = stringResource(R.string.toast_browser_not_found)
     val toastLoggedIn = stringResource(R.string.toast_logged_in)
     val errorAuthCheckFormat = stringResource(R.string.error_auth_check)
+    val errorAvatarRefresh = stringResource(R.string.error_avatar_refresh)
+    val toastNoAvatar = stringResource(R.string.toast_no_avatar)
 
     val snackbarHostState = remember { SnackbarHostState() }
     val coroutineScope = rememberCoroutineScope()
@@ -290,7 +293,19 @@ fun MainScreen(onAbout: () -> Unit = {}) {
                                             verticalAlignment = Alignment.CenterVertically,
                                             horizontalArrangement = Arrangement.spacedBy(12.dp)
                                         ) {
-                                            AccountAvatar(avatarUrl = acc.avatarUrl)
+                                            // アバタータップで /api/i から再取得（旧バージョン連携の avatarUrl 不足を補う）
+                                            AccountAvatar(
+                                                avatarUrl = acc.avatarUrl,
+                                                refreshing = uiState.refreshingAvatar,
+                                                refreshLabel = stringResource(R.string.avatar_refresh_button),
+                                                onClick = {
+                                                    mainViewModel.onRefreshAvatar(
+                                                        errorFormat = errorAvatarRefresh,
+                                                        noAvatarMessage = toastNoAvatar,
+                                                        formatError = { e -> errorDetailForDisplay(context, e) },
+                                                    )
+                                                },
+                                            )
                                             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                                 Text(
                                                     accountHandle(acc.username, acc.instance),
@@ -456,14 +471,24 @@ private fun SettingsSection(title: String, index: Int, content: @Composable () -
 /**
  * アカウントアバター。URLが無い・読み込み中・失敗時は人型アイコンのプレースホルダを示す。
  * 読み込み成功時はAsyncImageがプレースホルダを覆う。
+ *
+ * タップで [onClick]（=/api/i からのアバター再取得）。再取得中はアバターを暗転して
+ * スピナーを表示する。[refreshLabel] はTalkBack用の説明。
  */
 @Composable
-private fun AccountAvatar(avatarUrl: String?) {
+private fun AccountAvatar(
+    avatarUrl: String?,
+    refreshing: Boolean,
+    refreshLabel: String,
+    onClick: () -> Unit,
+) {
     Box(
         modifier = Modifier
             .size(40.dp)
             .clip(CircleShape)
-            .background(MaterialTheme.colorScheme.surfaceVariant),
+            .background(MaterialTheme.colorScheme.surfaceVariant)
+            .semantics { contentDescription = refreshLabel }
+            .clickable(onClick = onClick),
         contentAlignment = Alignment.Center
     ) {
         Icon(
@@ -479,6 +504,21 @@ private fun AccountAvatar(avatarUrl: String?) {
                 modifier = Modifier.fillMaxSize(),
                 contentScale = ContentScale.Crop
             )
+        }
+        if (refreshing) {
+            // 再取得中であることを示すためアバターを暗転してスピナーを重ねる
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(MaterialTheme.colorScheme.scrim.copy(alpha = 0.4f)),
+                contentAlignment = Alignment.Center
+            ) {
+                CircularProgressIndicator(
+                    modifier = Modifier.size(18.dp),
+                    strokeWidth = 2.dp,
+                    color = MaterialTheme.colorScheme.inverseOnSurface
+                )
+            }
         }
     }
 }

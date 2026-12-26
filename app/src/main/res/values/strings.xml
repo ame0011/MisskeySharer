@@ -15,6 +15,8 @@
     <string name="cancel_auth_button">Cancel authentication</string>
     <string name="account_connected">Connected. You can post by sharing from other apps.</string>
     <string name="unlink_button">Unlink</string>
+    <!-- アバタータップ時の再取得（contentDescription 兼ヒント） -->
+    <string name="avatar_refresh_button">Refresh avatar</string>
 
     <!-- 投稿のデフォルト設定 -->
     <string name="defaults_title">Default post settings</string>
@@ -80,6 +82,8 @@
     <string name="toast_posted">Posted</string>
     <string name="error_callback_read_failed">Could not read the authentication information</string>
     <string name="error_auth_check">Could not verify authentication: %1$s</string>
+    <string name="error_avatar_refresh">Could not refresh avatar: %1$s</string>
+    <string name="toast_no_avatar">No avatar is set on the server</string>
     <string name="error_post_failed">Failed to post: %1$s</string>
     <string name="error_not_authorized">Authentication is not complete yet. Press \"Allow\" in the browser.</string>
     <string name="error_network">Network error: %1$s</string>

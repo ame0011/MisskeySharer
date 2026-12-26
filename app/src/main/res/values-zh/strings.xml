@@ -13,6 +13,8 @@
     <string name="cancel_auth_button">取消认证</string>
     <string name="account_connected">已连接。您可以从其他应用分享发布。</string>
     <string name="unlink_button">解除连接</string>
+    <!-- アバタータップ時の再取得（contentDescription 兼ヒント） -->
+    <string name="avatar_refresh_button">重新获取头像</string>
 
     <!-- 投稿のデフォルト設定 -->
     <string name="defaults_title">发布的默认设置</string>
@@ -75,6 +77,8 @@
     <string name="toast_posted">已发布</string>
     <string name="error_callback_read_failed">无法读取认证信息</string>
     <string name="error_auth_check">无法验证认证: %1$s</string>
+    <string name="error_avatar_refresh">无法重新获取头像: %1$s</string>
+    <string name="toast_no_avatar">服务器上没有设置头像</string>
     <string name="error_post_failed">发布失败: %1$s</string>
     <string name="error_not_authorized">认证尚未完成。请在浏览器中点击「允许」。</string>
     <string name="error_network">网络错误: %1$s</string>

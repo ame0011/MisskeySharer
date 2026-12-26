@@ -53,6 +53,13 @@ class AccountRepository(context: Context) {
         }
     }
 
+    /** アバターURLのみを更新する（アバタータップ時の再取得用）。null の場合はキーを削除する */
+    suspend fun updateAvatarUrl(avatarUrl: String?) {
+        dataStore.edit { prefs ->
+            if (avatarUrl == null) prefs.remove(SettingsKeys.AVATAR_URL) else prefs[SettingsKeys.AVATAR_URL] = avatarUrl
+        }
+    }
+
     suspend fun getPendingAuth(): Pair<String, String>? = pendingAuthFlow.first()
 
     suspend fun setPendingAuth(instance: String, session: String) {

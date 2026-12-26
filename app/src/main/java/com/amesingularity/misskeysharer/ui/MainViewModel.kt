@@ -32,6 +32,8 @@ data class MainUiState(
     val pureBlack: Boolean = false,
     val showClearConfirm: Boolean = false,
     val isLoaded: Boolean = false,
+    /** アバターを /api/i から再取得中（アバタータップ時） */
+    val refreshingAvatar: Boolean = false,
 )
 
 sealed interface MainUiEvent {
@@ -108,6 +110,31 @@ class MainViewModel(
         viewModelScope.launch {
             accountRepository.clearAccount()
             _uiState.update { it.copy(account = null, showClearConfirm = false) }
+        }
+    }
+
+    /**
+     * アバターを `/api/i` から再取得する（アバタータップ時）。
+     * 旧バージョン連携で avatarUrl を保存していないアカウントでも、再認証なしで取得できる。
+     * 成功時は保存して表示を更新。サーバーにアバターが未設定の場合は [noAvatarMessage] を通知する。
+     */
+    fun onRefreshAvatar(errorFormat: String, noAvatarMessage: String, formatError: (Throwable) -> String) {
+        val account = _uiState.value.account ?: return
+        if (_uiState.value.refreshingAvatar) return
+        _uiState.update { it.copy(refreshingAvatar = true) }
+        viewModelScope.launch {
+            try {
+                val avatarUrl = misskeyApi.fetchAvatarUrl(account.instance, account.token)
+                accountRepository.updateAvatarUrl(avatarUrl)
+                _uiState.update { it.copy(account = it.account?.copy(avatarUrl = avatarUrl)) }
+                if (avatarUrl == null) sendEvent(MainUiEvent.ShowToast(noAvatarMessage))
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                sendEvent(MainUiEvent.ShowToast(String.format(errorFormat, formatError(e))))
+            } finally {
+                _uiState.update { it.copy(refreshingAvatar = false) }
+            }
         }
     }
 

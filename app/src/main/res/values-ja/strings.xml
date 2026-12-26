@@ -13,6 +13,8 @@
     <string name="cancel_auth_button">認証をやめる</string>
     <string name="account_connected">連携済みです。他のアプリから共有すると投稿できます。</string>
     <string name="unlink_button">連携を解除</string>
+    <!-- アバタータップ時の再取得（contentDescription 兼ヒント） -->
+    <string name="avatar_refresh_button">アバターを再取得</string>
 
     <!-- 投稿のデフォルト設定 -->
     <string name="defaults_title">投稿のデフォルト設定</string>
@@ -75,6 +77,8 @@
     <string name="toast_posted">投稿しました</string>
     <string name="error_callback_read_failed">認証情報を読み取れませんでした</string>
     <string name="error_auth_check">認証を確認できませんでした: %1$s</string>
+    <string name="error_avatar_refresh">アバターを再取得できませんでした: %1$s</string>
+    <string name="toast_no_avatar">サーバー上にアバターが設定されていません</string>
     <string name="error_post_failed">投稿に失敗しました: %1$s</string>
     <string name="error_not_authorized">まだ認証が完了していません。ブラウザで「許可する」を押してください。</string>
     <string name="error_network">ネットワークエラー: %1$s</string>
