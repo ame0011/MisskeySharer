@@ -52,6 +52,7 @@
 
     <!-- 共有・投稿画面 -->
     <string name="post_destination">发布到: %1$s</string>
+    <string name="close_button">关闭</string>
     <string name="note_label">发布内容</string>
     <string name="note_required">请输入发布内容</string>
     <string name="post_button">发布</string>

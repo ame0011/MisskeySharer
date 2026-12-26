@@ -30,6 +30,7 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
@@ -64,6 +65,7 @@ import com.amesingularity.misskeysharer.MisskeySharerApplication
 import com.amesingularity.misskeysharer.R
 import com.amesingularity.misskeysharer.errorDetailForDisplay
 import io.github.hlcaptain.symbols.material.Icons
+import io.github.hlcaptain.symbols.material.rounded.vectors.Close
 import io.github.hlcaptain.symbols.material.rounded.vectors.Send
 import io.github.hlcaptain.symbols.material.rounded.vectors.Settings
 import kotlinx.coroutines.launch
@@ -126,7 +128,20 @@ fun ShareScreen(initialText: String, onFinish: () -> Unit) {
     val motionScheme = MaterialTheme.motionScheme
 
     Scaffold(
-        topBar = { TopAppBar(title = { Text(stringResource(R.string.share_to)) }) },
+        topBar = {
+            TopAppBar(
+                title = { Text(stringResource(R.string.share_to)) },
+                actions = {
+                    // 共有ターゲットとして起動される画面なので、右上に閉じる（キャンセル）ボタンを置く
+                    IconButton(onClick = onFinish) {
+                        Icon(
+                            imageVector = Icons.Rounded.Filled.Close,
+                            contentDescription = stringResource(R.string.close_button)
+                        )
+                    }
+                }
+            )
+        },
         snackbarHost = { SnackbarHost(snackbarHostState) }
     ) { padding ->
         // 読み込み完了時に共有フォームをフェードイン＋下からスライドアップで出現させる。

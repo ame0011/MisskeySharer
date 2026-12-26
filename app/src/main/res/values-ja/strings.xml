@@ -52,6 +52,7 @@
 
     <!-- 共有・投稿画面 -->
     <string name="post_destination">投稿先: %1$s</string>
+    <string name="close_button">閉じる</string>
     <string name="note_label">投稿内容</string>
     <string name="note_required">投稿内容を入力してください</string>
     <string name="post_button">投稿する</string>
