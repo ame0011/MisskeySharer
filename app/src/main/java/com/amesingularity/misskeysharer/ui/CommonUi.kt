@@ -18,6 +18,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.saveable.Saver
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -26,6 +27,9 @@ import com.amesingularity.misskeysharer.Visibility
 import io.github.hlcaptain.symbols.material.Icons
 import io.github.hlcaptain.symbols.material.rounded.vectors.Check
 import io.github.hlcaptain.symbols.material.rounded.vectors.Close
+import io.github.hlcaptain.symbols.material.rounded.vectors.Home
+import io.github.hlcaptain.symbols.material.rounded.vectors.Lock
+import io.github.hlcaptain.symbols.material.rounded.vectors.Public
 
 /** 投稿先アカウントの表示用ハンドルを組み立てる */
 internal fun accountHandle(username: String?, instance: String): String =
@@ -41,6 +45,13 @@ internal fun visibilityOptions(): List<Pair<String, Visibility>> = listOf(
     stringResource(R.string.visibility_home) to Visibility.HOME,
     stringResource(R.string.visibility_followers) to Visibility.FOLLOWERS
 )
+
+/** 公開範囲を表すアイコン（公開＝地球、ホーム＝家、フォロワー＝鍵） */
+internal fun visibilityIcon(visibility: Visibility): ImageVector = when (visibility) {
+    Visibility.PUBLIC -> Icons.Rounded.Filled.Public
+    Visibility.HOME -> Icons.Rounded.Filled.Home
+    Visibility.FOLLOWERS -> Icons.Rounded.Filled.Lock
+}
 
 /** 公開範囲の選択行 */
 @Composable
@@ -60,7 +71,16 @@ internal fun VisibilitySegmentedRow(
                 shape = SegmentedButtonDefaults.itemShape(
                     index = index,
                     count = options.size
-                )
+                ),
+                // 公開範囲を象徴するアイコンを常時表示する。
+                // デフォルトの選択時チェックマークは置き換えられ、選択状態は塗りで示す。
+                icon = {
+                    Icon(
+                        imageVector = visibilityIcon(value),
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp)
+                    )
+                }
             ) {
                 Text(label)
             }
