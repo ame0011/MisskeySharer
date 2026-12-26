@@ -8,8 +8,8 @@
     <path
         android:fillColor="#FFFFFF"
         android:pathData="M34,36 h40 a9,9 0 0 1 9,9 v18 a9,9 0 0 1 -9,9 h-24 l-11,9 v-9 h-5 a9,9 0 0 1 -9,-9 v-18 a9,9 0 0 1 9,-9 z" />
-    <!-- 吹き出し内のテキスト風ライン -->
+    <!-- 吹き出し内のテキスト風ライン（背景色と同じ色で抜き出し効果を再現） -->
     <path
-        android:fillColor="#86B300"
+        android:fillColor="#526526"
         android:pathData="M40,50 h28 v4 h-28 z M40,58 h20 v4 h-20 z" />
 </vector>
