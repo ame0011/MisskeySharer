@@ -217,6 +217,14 @@ val surfaceContainerDarkHighContrast = Color(0xFF2F3129)
 val surfaceContainerHighDarkHighContrast = Color(0xFF3A3C34)
 val surfaceContainerHighestDarkHighContrast = Color(0xFF46483F)
 
+// ================= 警告色 =================
+// M3のColorSchemeにはwarningロールがないため、独自に定義する。
+// 文字数カウントが上限に接近した際の表示などに使用します。
+// ライト: 暗いアンバー（明背景上でコントラスト4.5:1以上を確保）
+// ダーク: 明るいアンバー（暗背景・ピュアブラック上で視認性を確保）
+val warningLight = Color(0xFF8B5000)
+val warningDark = Color(0xFFFFB95E)
+
 
 
 

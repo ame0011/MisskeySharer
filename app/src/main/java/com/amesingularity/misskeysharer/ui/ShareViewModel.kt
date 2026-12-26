@@ -18,6 +18,9 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlin.coroutines.cancellation.CancellationException
 
+/** Misskeyノートの文字数上限（Unicodeコードポイント）。標準実装では3000文字で固定 */
+const val NOTE_CHAR_LIMIT = 3000
+
 data class ShareUiState(
     val account: Account? = null,
     val text: String = "",
@@ -25,7 +28,21 @@ data class ShareUiState(
     val localOnly: Boolean = false,
     val posting: Boolean = false,
     val isLoaded: Boolean = false,
-)
+) {
+    /**
+     * 投稿文字数。MisskeyはUnicodeコードポイントで数える（サロゲートペアを1文字）。
+     * 投稿時はtrimされるため、そのままの長さではなくtrim後の長さを返す。
+     */
+    val charCount: Int
+        get() {
+            val trimmed = text.trim()
+            return trimmed.codePointCount(0, trimmed.length)
+        }
+
+    /** 文字数上限超過かどうか。超過時は投稿ボタンを無効化する */
+    val isOverLimit: Boolean
+        get() = charCount > NOTE_CHAR_LIMIT
+}
 
 sealed interface ShareUiEvent {
     data object PostSucceeded : ShareUiEvent

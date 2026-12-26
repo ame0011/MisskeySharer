@@ -58,7 +58,7 @@
     <string name="posting">发布中…</string>
 
     <plurals name="char_count">
-        <item quantity="other">%d 字</item>
+        <item quantity="other">%1$d / %2$d 字</item>
     </plurals>
 
     <!-- アカウント未設定画面 -->

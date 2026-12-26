@@ -62,8 +62,8 @@
     <string name="posting">Posting…</string>
 
     <plurals name="char_count">
-        <item quantity="one">%d character</item>
-        <item quantity="other">%d characters</item>
+        <item quantity="one">%1$d / %2$d character</item>
+        <item quantity="other">%1$d / %2$d characters</item>
     </plurals>
 
     <!-- アカウント未設定画面 -->

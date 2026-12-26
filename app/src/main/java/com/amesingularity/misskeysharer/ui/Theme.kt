@@ -11,14 +11,22 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import com.amesingularity.misskeysharer.MisskeySharerApplication
+
+/**
+ * 警告色。M3のColorSchemeにはwarningロールがないため、CompositionLocalで提供する。
+ * 文字数カウントが上限に接近した際の表示などに使用する。
+ */
+val LocalWarningColor = staticCompositionLocalOf { warningLight }
 
 private val lightScheme = lightColorScheme(
     primary = primaryLight,
@@ -156,13 +164,18 @@ fun AppTheme(
       onDispose {}
   }
 
-  MaterialTheme(
-    colorScheme = colorScheme,
-    // Material Design 3 Expressive のモーションスキーム。
-    // スプリングベースの空間モーション（適度なバウンス付き）を全M3コンポーネントに適用する。
-    motionScheme = MotionScheme.expressive(),
-    typography = AppTypography,
-    content = content
-  )
+  CompositionLocalProvider(
+      // 警告色はダーク/ライトで切り替える（ColorScheme の選択とは独立した色）
+      LocalWarningColor provides if (darkTheme) warningDark else warningLight
+  ) {
+      MaterialTheme(
+          colorScheme = colorScheme,
+          // Material Design 3 Expressive のモーションスキーム。
+          // スプリングベースの空間モーション（適度なバウンス付き）を全M3コンポーネントに適用する。
+          motionScheme = MotionScheme.expressive(),
+          typography = AppTypography,
+          content = content
+      )
+  }
 }
 

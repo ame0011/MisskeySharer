@@ -170,13 +170,17 @@ fun ShareScreen(initialText: String, onFinish: () -> Unit) {
                             enabled = !uiState.posting
                         )
 
-                        // Misskey サーバーはUnicodeコードポイントで数える（サロゲートペアを1文字）。
-                        // 投稿時はtrimされるため、そのままの長さではなくtrim後の長さで表示する。
-                        val submittedText = uiState.text.trim()
-                        val charCount = submittedText.codePointCount(0, submittedText.length)
+                        // 文字数と上限の表示。
+                        // 上限接近（90%以上）で警告色、超過でerror色にする。
+                        val charCount = uiState.charCount
                         Text(
-                            text = pluralStringResource(R.plurals.char_count, charCount, charCount),
+                            text = pluralStringResource(R.plurals.char_count, charCount, charCount, NOTE_CHAR_LIMIT),
                             style = MaterialTheme.typography.bodySmall,
+                            color = when {
+                                uiState.isOverLimit -> MaterialTheme.colorScheme.error
+                                charCount >= NOTE_CHAR_LIMIT * 9 / 10 -> LocalWarningColor.current
+                                else -> MaterialTheme.colorScheme.onSurfaceVariant
+                            },
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(horizontal = 16.dp),
@@ -225,7 +229,8 @@ fun ShareScreen(initialText: String, onFinish: () -> Unit) {
                                     )
                                 },
                                 modifier = Modifier.weight(1f),
-                                enabled = !uiState.posting && uiState.text.isNotBlank(),
+                                // 文字数上限超過時は投稿しない（APIエラーになる前にUI側で防ぐ）
+                                enabled = !uiState.posting && uiState.text.isNotBlank() && !uiState.isOverLimit,
                                 contentPadding = ButtonDefaults.ButtonWithIconContentPadding
                             ) {
                                 Icon(
