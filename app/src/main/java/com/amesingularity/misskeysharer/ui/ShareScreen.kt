@@ -33,6 +33,9 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -41,6 +44,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -62,6 +66,7 @@ import com.amesingularity.misskeysharer.errorDetailForDisplay
 import io.github.hlcaptain.symbols.material.Icons
 import io.github.hlcaptain.symbols.material.rounded.vectors.Send
 import io.github.hlcaptain.symbols.material.rounded.vectors.Settings
+import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -80,17 +85,31 @@ fun ShareScreen(initialText: String, onFinish: () -> Unit) {
     val toastPosted = stringResource(R.string.toast_posted)
     val errorPostFailedFormat = stringResource(R.string.error_post_failed)
 
+    val snackbarHostState = remember { SnackbarHostState() }
+    val coroutineScope = rememberCoroutineScope()
+
     LaunchedEffect(shareViewModel) {
         shareViewModel.events.collect { event ->
             when (event) {
                 ShareUiEvent.PostSucceeded -> {
                     haptic.performHapticFeedback(HapticFeedbackType.Confirm)
+                    // 成功時は直後にActivityが閉じるためSnackbarは表示されない。
+                    // よって成功通知はシステムレベルのToastを使う。
                     Toast.makeText(context, toastPosted, Toast.LENGTH_SHORT).show()
                     onFinish()
                 }
 
                 is ShareUiEvent.ShowError -> {
-                    Toast.makeText(context, event.message, Toast.LENGTH_LONG).show()
+                    // エラーはSnackbarで表示する。
+                    // 別コルーチンでlaunchしイベント処理をブロックしない（さもないと
+                    // エラー表示中の再投稿成功などがSnackbarを閉じるまで遅延してしまう）。
+                    coroutineScope.launch {
+                        snackbarHostState.showSnackbar(
+                            message = event.message,
+                            withDismissAction = true,
+                            duration = SnackbarDuration.Long
+                        )
+                    }
                 }
             }
         }
@@ -107,7 +126,8 @@ fun ShareScreen(initialText: String, onFinish: () -> Unit) {
     val motionScheme = MaterialTheme.motionScheme
 
     Scaffold(
-        topBar = { TopAppBar(title = { Text(stringResource(R.string.share_to)) }) }
+        topBar = { TopAppBar(title = { Text(stringResource(R.string.share_to)) }) },
+        snackbarHost = { SnackbarHost(snackbarHostState) }
     ) { padding ->
         // 読み込み完了時に共有フォームをフェードイン＋下からスライドアップで出現させる。
         // 初期状態（isLoaded=false）から true への変化で AnimatedContent がアニメーションする
