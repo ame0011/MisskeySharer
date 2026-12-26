@@ -13,24 +13,23 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
-/** MisskeyClient のHTTP実行経路テスト（MockWebServer） */
+/** MisskeyClient のHTTP実行経路テスト（MockWebServer）。テストごとにクライアントインスタンスを生成して使用する */
 @RunWith(RobolectricTestRunner::class)
 class MisskeyClientHttpTest {
 
     private lateinit var server: MockWebServer
-    private lateinit var originalClient: OkHttpClient
+    private lateinit var client: MisskeyClient
 
     @Before
     fun setUp() {
         server = MockWebServer()
         server.start()
-        originalClient = MisskeyClient.http
-        MisskeyClient.http = OkHttpClient.Builder().build()
+        // テストではタイムアウト無しのクライアントを使う
+        client = MisskeyClient(OkHttpClient.Builder().build())
     }
 
     @After
     fun tearDown() {
-        MisskeyClient.http = originalClient
         server.close()
     }
 
@@ -45,7 +44,7 @@ class MisskeyClientHttpTest {
                 .build()
         )
 
-        val result = MisskeyClient.checkMiAuth(instanceUrl(), "session-1")
+        val result = client.checkMiAuth(instanceUrl(), "session-1")
 
         assertEquals("tk-1", result.token)
         assertEquals("alice", result.username)
@@ -65,7 +64,7 @@ class MisskeyClientHttpTest {
         )
 
         try {
-            MisskeyClient.checkMiAuth(instanceUrl(), "session-1")
+            client.checkMiAuth(instanceUrl(), "session-1")
             fail("NotAuthorizedException expected")
         } catch (e: NotAuthorizedException) {
             // expected
@@ -82,7 +81,7 @@ class MisskeyClientHttpTest {
         )
 
         try {
-            MisskeyClient.checkMiAuth(instanceUrl(), "session-1")
+            client.checkMiAuth(instanceUrl(), "session-1")
             fail("NoSuchSessionException expected")
         } catch (e: NoSuchSessionException) {
             assertEquals("No such session", e.message)
@@ -94,7 +93,7 @@ class MisskeyClientHttpTest {
         server.close() // 接続失敗を発生させる
 
         try {
-            MisskeyClient.checkMiAuth(instanceUrl(), "session-1")
+            client.checkMiAuth(instanceUrl(), "session-1")
             fail("NetworkErrorException expected")
         } catch (e: NetworkErrorException) {
             assertTrue(e.cause is Exception)
@@ -110,7 +109,7 @@ class MisskeyClientHttpTest {
                 .build()
         )
 
-        val result = MisskeyClient.fetchAvatarUrl(instanceUrl(), "token-1")
+        val result = client.fetchAvatarUrl(instanceUrl(), "token-1")
 
         assertEquals("https://example.com/a.png", result)
         val request = server.takeRequest()
@@ -128,7 +127,7 @@ class MisskeyClientHttpTest {
                 .build()
         )
 
-        assertEquals(null, MisskeyClient.fetchAvatarUrl(instanceUrl(), "token-1"))
+        assertEquals(null, client.fetchAvatarUrl(instanceUrl(), "token-1"))
     }
 
     @Test
@@ -141,7 +140,7 @@ class MisskeyClientHttpTest {
         )
 
         try {
-            MisskeyClient.fetchAvatarUrl(instanceUrl(), "token-1")
+            client.fetchAvatarUrl(instanceUrl(), "token-1")
             fail("MisskeyException expected")
         } catch (e: MisskeyException) {
             assertEquals("Invalid token", e.message)
@@ -160,7 +159,7 @@ class MisskeyClientHttpTest {
         )
 
         try {
-            MisskeyClient.fetchAvatarUrl(instanceUrl(), "token-1")
+            client.fetchAvatarUrl(instanceUrl(), "token-1")
             fail("PermissionDeniedException expected")
         } catch (e: PermissionDeniedException) {
             assertEquals("Your app does not have the necessary permissions to use this endpoint.", e.message)
@@ -176,7 +175,7 @@ class MisskeyClientHttpTest {
                 .build()
         )
 
-        MisskeyClient.createNote(
+        client.createNote(
             instance = instanceUrl(),
             token = "token-1",
             text = "hello",
@@ -203,7 +202,7 @@ class MisskeyClientHttpTest {
         )
 
         try {
-            MisskeyClient.createNote(instanceUrl(), "token-1", "hello", Visibility.HOME, false)
+            client.createNote(instanceUrl(), "token-1", "hello", Visibility.HOME, false)
             fail("MisskeyException expected")
         } catch (e: MisskeyException) {
             assertEquals("Character count exceeded", e.message)
@@ -216,7 +215,7 @@ class MisskeyClientHttpTest {
         server.close()
 
         try {
-            MisskeyClient.createNote(instanceUrl(), "token-1", "hello", Visibility.HOME, false)
+            client.createNote(instanceUrl(), "token-1", "hello", Visibility.HOME, false)
             fail("NetworkErrorException expected")
         } catch (e: NetworkErrorException) {
             assertTrue(e.cause is Exception)
