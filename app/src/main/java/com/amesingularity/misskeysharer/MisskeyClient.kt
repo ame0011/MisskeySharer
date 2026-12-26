@@ -21,6 +21,13 @@ class NotAuthorizedException : MisskeyException("not authorized")
 /** MiAuthセッションが存在しない（未登録 or 取り消し済み）。表示時はサーバーからのメッセージをそのまま使う。 */
 class NoSuchSessionException(message: String) : MisskeyException(message)
 
+/**
+ * エンドポイントに必要な権限がトークンにない（Misskeyの error.code が PERMISSION_DENIED）。
+ * 旧バージョン連携で発行されたトークンは read:account を持たないため、
+ * UI側では再認証を促す専用文言を表示する。message はサーバー由来の原文。
+ */
+class PermissionDeniedException(message: String) : MisskeyException(message)
+
 /** 通信の失敗。detail は技術的な原因の原文（英語等）であり、表示文言はUI側で R.string.error_network から選択する。 */
 class NetworkErrorException(val detail: String?, cause: Throwable? = null) :
     MisskeyException(detail ?: "network error", cause)
@@ -165,7 +172,15 @@ object MisskeyClient : MisskeyApi {
         }
 
         if (code !in 200..299) {
-            throw MisskeyException(parseApiError(body, code))
+            val errorCode = json?.optJSONObject("error")?.optString("code")
+            val message = parseApiError(body, code)
+            // PERMISSION_DENIED はトークンにエンドポイントに必要な権限がない場合のMisskeyのコード
+            // （旧バージョン連携のトークンは read:account を持たない）。UI側で再認証を促すため
+            // 専用の例外として切り出す。ROLE_PERMISSION_DENIED とは別コードなので完全一致で判定する。
+            if (errorCode == "PERMISSION_DENIED") {
+                throw PermissionDeniedException(message)
+            }
+            throw MisskeyException(message)
         }
 
         // 2xx なのに JSON でないのはプロキシ等の通信異常とみなす

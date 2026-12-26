@@ -78,6 +78,9 @@
     <string name="error_callback_read_failed">无法读取认证信息</string>
     <string name="error_auth_check">无法验证认证: %1$s</string>
     <string name="error_avatar_refresh">无法重新获取头像: %1$s</string>
+    <!-- アバター再取得の権限エラー（旧バージョン連携で発行されたトークンには read:account がない） -->
+    <string name="error_avatar_refresh_permission">此账户是使用旧版本应用连接的，没有获取头像的权限。请「解除连接」后重新认证。</string>
+    <string name="toast_avatar_refreshed">头像已重新获取</string>
     <string name="toast_no_avatar">服务器上没有设置头像</string>
     <string name="error_post_failed">发布失败: %1$s</string>
     <string name="error_not_authorized">认证尚未完成。请在浏览器中点击「允许」。</string>

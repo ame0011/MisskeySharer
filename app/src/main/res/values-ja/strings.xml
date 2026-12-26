@@ -78,6 +78,9 @@
     <string name="error_callback_read_failed">認証情報を読み取れませんでした</string>
     <string name="error_auth_check">認証を確認できませんでした: %1$s</string>
     <string name="error_avatar_refresh">アバターを再取得できませんでした: %1$s</string>
+    <!-- アバター再取得の権限エラー（旧バージョン連携で発行されたトークンには read:account がない） -->
+    <string name="error_avatar_refresh_permission">このアカウントは旧バージョンのアプリで連携されたため、アバターを取得する権限がありません。「連携を解除」して再度認証してください。</string>
+    <string name="toast_avatar_refreshed">アバターを再取得しました</string>
     <string name="toast_no_avatar">サーバー上にアバターが設定されていません</string>
     <string name="error_post_failed">投稿に失敗しました: %1$s</string>
     <string name="error_not_authorized">まだ認証が完了していません。ブラウザで「許可する」を押してください。</string>

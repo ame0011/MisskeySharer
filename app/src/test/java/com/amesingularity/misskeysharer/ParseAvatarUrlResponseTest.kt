@@ -3,6 +3,7 @@ package com.amesingularity.misskeysharer
 import org.junit.Test
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
+import org.junit.Assert.assertTrue
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
@@ -34,6 +35,26 @@ class ParseAvatarUrlResponseTest {
             MisskeyClient.parseAvatarUrlResponse(401, body)
         }
         assertEquals("Invalid token", e.message)
+    }
+
+    @Test
+    fun permissionDeniedCodeThrowsPermissionDeniedException() {
+        // 旧バージョン連携のトークンは read:account を持たず、Misskey は 403 + PERMISSION_DENIED を返す
+        val body = """{"error":{"code":"PERMISSION_DENIED","message":"Your app does not have the necessary permissions to use this endpoint.","kind":"permission"}}"""
+        val e = assertThrows(PermissionDeniedException::class.java) {
+            MisskeyClient.parseAvatarUrlResponse(403, body)
+        }
+        assertEquals("Your app does not have the necessary permissions to use this endpoint.", e.message)
+    }
+
+    @Test
+    fun rolePermissionDeniedIsNotTreatedAsAppPermissionError() {
+        // ROLE_PERMISSION_DENIED は moderator/admin チェックの別コード。アプリ権限エラーとして扱わない
+        val body = """{"error":{"code":"ROLE_PERMISSION_DENIED","message":"You are not assigned to a moderator role."}}"""
+        val e = assertThrows(MisskeyException::class.java) {
+            MisskeyClient.parseAvatarUrlResponse(403, body)
+        }
+        assertTrue(e !is PermissionDeniedException)
     }
 
     @Test

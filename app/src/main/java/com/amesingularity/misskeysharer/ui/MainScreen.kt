@@ -102,7 +102,9 @@ fun MainScreen(onAbout: () -> Unit = {}) {
     val toastLoggedIn = stringResource(R.string.toast_logged_in)
     val errorAuthCheckFormat = stringResource(R.string.error_auth_check)
     val errorAvatarRefresh = stringResource(R.string.error_avatar_refresh)
+    val errorAvatarRefreshPermission = stringResource(R.string.error_avatar_refresh_permission)
     val toastNoAvatar = stringResource(R.string.toast_no_avatar)
+    val toastAvatarRefreshed = stringResource(R.string.toast_avatar_refreshed)
 
     val snackbarHostState = remember { SnackbarHostState() }
     val coroutineScope = rememberCoroutineScope()
@@ -301,7 +303,9 @@ fun MainScreen(onAbout: () -> Unit = {}) {
                                                 onClick = {
                                                     mainViewModel.onRefreshAvatar(
                                                         errorFormat = errorAvatarRefresh,
+                                                        permissionDeniedMessage = errorAvatarRefreshPermission,
                                                         noAvatarMessage = toastNoAvatar,
+                                                        refreshedMessage = toastAvatarRefreshed,
                                                         formatError = { e -> errorDetailForDisplay(context, e) },
                                                     )
                                                 },

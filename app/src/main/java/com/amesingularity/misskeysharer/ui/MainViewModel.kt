@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import com.amesingularity.misskeysharer.Account
 import com.amesingularity.misskeysharer.AppContainer
 import com.amesingularity.misskeysharer.InstanceUrl
+import com.amesingularity.misskeysharer.PermissionDeniedException
 import com.amesingularity.misskeysharer.Visibility
 import com.amesingularity.misskeysharer.data.AccountRepository
 import com.amesingularity.misskeysharer.data.AuthRepository
@@ -115,10 +116,19 @@ class MainViewModel(
 
     /**
      * アバターを `/api/i` から再取得する（アバタータップ時）。
-     * 旧バージョン連携で avatarUrl を保存していないアカウントでも、再認証なしで取得できる。
-     * 成功時は保存して表示を更新。サーバーにアバターが未設定の場合は [noAvatarMessage] を通知する。
+     * 成功時は保存して表示を更新し、[refreshedMessage] を通知する。
+     * サーバーにアバターが未設定の場合は [noAvatarMessage] を通知する。
+     * トークンに必要な権限がない場合（旧バージョン連携で read:account を持たないアカウントなど）は
+     * [permissionDeniedMessage] を通知して再認証を促す。
+     * その他の失敗は [errorFormat] と [formatError] で通知する。
      */
-    fun onRefreshAvatar(errorFormat: String, noAvatarMessage: String, formatError: (Throwable) -> String) {
+    fun onRefreshAvatar(
+        errorFormat: String,
+        permissionDeniedMessage: String,
+        noAvatarMessage: String,
+        refreshedMessage: String,
+        formatError: (Throwable) -> String,
+    ) {
         val account = _uiState.value.account ?: return
         if (_uiState.value.refreshingAvatar) return
         _uiState.update { it.copy(refreshingAvatar = true) }
@@ -127,9 +137,14 @@ class MainViewModel(
                 val avatarUrl = misskeyApi.fetchAvatarUrl(account.instance, account.token)
                 accountRepository.updateAvatarUrl(avatarUrl)
                 _uiState.update { it.copy(account = it.account?.copy(avatarUrl = avatarUrl)) }
-                if (avatarUrl == null) sendEvent(MainUiEvent.ShowToast(noAvatarMessage))
+                val message = if (avatarUrl == null) noAvatarMessage else refreshedMessage
+                sendEvent(MainUiEvent.ShowToast(message))
             } catch (e: CancellationException) {
                 throw e
+            } catch (e: PermissionDeniedException) {
+                // トークンの権限は発行時に固定され後から付与できないため、
+                // 唯一の解決策は連携解除＋再認証。専用文言で案内する。
+                sendEvent(MainUiEvent.ShowToast(permissionDeniedMessage))
             } catch (e: Exception) {
                 sendEvent(MainUiEvent.ShowToast(String.format(errorFormat, formatError(e))))
             } finally {

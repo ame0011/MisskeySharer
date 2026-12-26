@@ -83,6 +83,9 @@
     <string name="error_callback_read_failed">Could not read the authentication information</string>
     <string name="error_auth_check">Could not verify authentication: %1$s</string>
     <string name="error_avatar_refresh">Could not refresh avatar: %1$s</string>
+    <!-- アバター再取得の権限エラー（旧バージョン連携で発行されたトークンには read:account がない） -->
+    <string name="error_avatar_refresh_permission">This account was linked with an older version and does not have permission to fetch avatars. Please press \"Unlink\" and authenticate again.</string>
+    <string name="toast_avatar_refreshed">Avatar refreshed</string>
     <string name="toast_no_avatar">No avatar is set on the server</string>
     <string name="error_post_failed">Failed to post: %1$s</string>
     <string name="error_not_authorized">Authentication is not complete yet. Press \"Allow\" in the browser.</string>

@@ -150,6 +150,24 @@ class MisskeyClientHttpTest {
     }
 
     @Test
+    fun fetchAvatarUrl_throwsPermissionDeniedOnAppPermissionError() = runBlocking {
+        // 旧バージョン連携のトークン（read:account なし）で /api/i を呼んだときのレスポンス
+        server.enqueue(
+            MockResponse.Builder()
+                .code(403)
+                .body("""{"error":{"code":"PERMISSION_DENIED","message":"Your app does not have the necessary permissions to use this endpoint.","kind":"permission"}}""")
+                .build()
+        )
+
+        try {
+            MisskeyClient.fetchAvatarUrl(instanceUrl(), "token-1")
+            fail("PermissionDeniedException expected")
+        } catch (e: PermissionDeniedException) {
+            assertEquals("Your app does not have the necessary permissions to use this endpoint.", e.message)
+        }
+    }
+
+    @Test
     fun createNote_postsPayloadAndAcceptsSuccess() = runBlocking {
         server.enqueue(
             MockResponse.Builder()
