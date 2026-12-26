@@ -15,7 +15,6 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.saveable.Saver
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -34,9 +33,6 @@ import io.github.hlcaptain.symbols.material.rounded.vectors.Public
 /** 投稿先アカウントの表示用ハンドルを組み立てる */
 internal fun accountHandle(username: String?, instance: String): String =
     "@${username ?: "?"}@${instance.removePrefix("https://").removePrefix("http://")}"
-
-internal fun visibilitySaver(): Saver<Visibility, String> =
-    Saver(save = { it.value }, restore = { Visibility.fromStoredValue(it) })
 
 /** 公開範囲の選択肢（ラベル, 値）を返す */
 @Composable
