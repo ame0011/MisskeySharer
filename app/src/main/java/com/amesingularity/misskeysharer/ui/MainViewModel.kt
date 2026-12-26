@@ -27,6 +27,8 @@ data class MainUiState(
     val account: Account? = null,
     val pendingAuth: Pair<String, String>? = null,
     val instanceInput: String = "https://misskey.io",
+    /** インスタンスURL入力欄をユーザーが編集したかどうか。未編集ならrefresh()で連携済みインスタンスを補完する */
+    val instanceInputEdited: Boolean = false,
     val checking: Boolean = false,
     val visibility: Visibility = Visibility.HOME,
     val localOnly: Boolean = false,
@@ -66,7 +68,8 @@ class MainViewModel(
                 it.copy(
                     account = account,
                     pendingAuth = accountRepository.getPendingAuth(),
-                    instanceInput = if (it.instanceInput == "https://misskey.io") {
+                    // ユーザーが未編集の場合のみ、連携済みインスタンスのURLを補完する
+                    instanceInput = if (!it.instanceInputEdited) {
                         account?.instance ?: it.instanceInput
                     } else {
                         it.instanceInput
@@ -81,7 +84,7 @@ class MainViewModel(
     }
 
     fun onInstanceInputChange(value: String) {
-        _uiState.update { it.copy(instanceInput = value) }
+        _uiState.update { it.copy(instanceInput = value, instanceInputEdited = true) }
     }
 
     fun onVisibilityChange(value: Visibility) {
