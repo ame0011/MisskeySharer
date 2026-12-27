@@ -1,0 +1,30 @@
+[
+  {
+    "label": "デバッグビルド",
+    "command": "mise run build"
+  },
+  {
+    "label": "デバッグビルドして端末にインストール",
+    "command": "mise run build-install"
+  },
+  {
+    "label": "リリースビルド",
+    "command": "mise run release"
+  },
+  {
+    "label": "リリースビルドして端末にインストール",
+    "command": "mise run release-install"
+  },
+  {
+    "label": "ユニットテスト",
+    "command": "mise run test"
+  },
+  {
+    "label": "CIと同じチェック",
+    "command": "mise run check"
+  },
+  {
+    "label": "ビルド成果物を削除",
+    "command": "mise run clean"
+  }
+]
