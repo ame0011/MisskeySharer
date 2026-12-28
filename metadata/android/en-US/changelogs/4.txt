@@ -1,0 +1,20 @@
+New:
+- Added Simplified Chinese translation.
+- Account cards now show avatar images. Tap an avatar to re-fetch it from the server (accounts linked with an older version need to re-authenticate).
+- The character count now shows as "N / 3000", turns a warning color at 90% of the limit, and disables the post button when exceeded.
+- Added a close button to the share screen's top bar.
+
+Design:
+- Applied the Material Design 3 Expressive motion scheme, with animations for in-screen state changes.
+- Changed the Main↔About screen transition to a shared axis style.
+- Changed the predictive back gesture to a horizontal slide transition.
+- Migrated icons to Material Symbols.
+- Unified the launcher icon's green with the app's primary color.
+- Added icons to the visibility segment.
+- Post error notifications now use Snackbar instead of Toast.
+- Redesigned the About screen and moved third-party licenses to a dedicated screen.
+
+Fixes:
+- The MiAuth callback now verifies that the session matches.
+- Fixed a bug where sharing plain text from a browser inserted unwanted text at the top of the body.
+- Fixed a bug where TalkBack did not announce the posting state.
