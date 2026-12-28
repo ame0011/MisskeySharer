@@ -16,6 +16,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.amesingularity.misskeysharer.ui.AboutScreen
 import com.amesingularity.misskeysharer.ui.AppTheme
+import com.amesingularity.misskeysharer.ui.LicensesScreen
 import com.amesingularity.misskeysharer.ui.MainScreen
 import com.amesingularity.misskeysharer.ui.Motion
 import kotlinx.serialization.Serializable
@@ -40,7 +41,10 @@ private data object MainRoute
 @Serializable
 private data object AboutRoute
 
-/** Main(設定) と About の遷移を管理する NavHost */
+@Serializable
+private data object LicensesRoute
+
+/** Main(設定) と About・ライセンスの遷移を管理する NavHost */
 @Composable
 private fun MainApp() {
     val navController = rememberNavController()
@@ -106,6 +110,26 @@ private fun MainApp() {
                     initialOffsetX = { fullWidth -> fullWidth }
                 )
             },
+            // 順方向遷移（Licenses へ）: About画面は左へスライドして退出する
+            exitTransition = {
+                slideOutHorizontally(
+                    animationSpec = tween(
+                        Motion.SCREEN_TRANSITION_DURATION_MS,
+                        easing = Motion.EMPHASIZED_ACCELERATE_EASING
+                    ),
+                    targetOffsetX = { fullWidth -> -fullWidth }
+                )
+            },
+            // 後方遷移（Licenses から戻る）: About画面は左からスライドインする
+            popEnterTransition = {
+                slideInHorizontally(
+                    animationSpec = tween(
+                        Motion.SCREEN_TRANSITION_DURATION_MS,
+                        easing = Motion.EMPHASIZED_DECELERATE_EASING
+                    ),
+                    initialOffsetX = { fullWidth -> -fullWidth }
+                )
+            },
             // 後方遷移（About を pop）: About画面は右へスライドして退出する
             popExitTransition = {
                 slideOutHorizontally(
@@ -117,7 +141,39 @@ private fun MainApp() {
                 )
             }
         ) {
-            AboutScreen(onBack = { navController.popBackStack() })
+            AboutScreen(
+                onBack = { navController.popBackStack() },
+                onOpenThirdPartyLicenses = {
+                    navController.navigate(LicensesRoute) {
+                        // 多重遷移を防ぐ
+                        launchSingleTop = true
+                    }
+                },
+            )
+        }
+        composable<LicensesRoute>(
+            // 順方向遷移（About から）: ライセンス画面は右からスライドインする
+            enterTransition = {
+                slideInHorizontally(
+                    animationSpec = tween(
+                        Motion.SCREEN_TRANSITION_DURATION_MS,
+                        easing = Motion.EMPHASIZED_DECELERATE_EASING
+                    ),
+                    initialOffsetX = { fullWidth -> fullWidth }
+                )
+            },
+            // 後方遷移（Licenses を pop）: ライセンス画面は右へスライドして退出する
+            popExitTransition = {
+                slideOutHorizontally(
+                    animationSpec = tween(
+                        Motion.SCREEN_TRANSITION_DURATION_MS,
+                        easing = Motion.EMPHASIZED_ACCELERATE_EASING
+                    ),
+                    targetOffsetX = { fullWidth -> fullWidth }
+                )
+            }
+        ) {
+            LicensesScreen(onBack = { navController.popBackStack() })
         }
     }
 }

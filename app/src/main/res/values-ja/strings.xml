@@ -40,11 +40,11 @@
     <string name="about_title">このアプリについて</string>
     <string name="about_back">戻る</string>
     <string name="about_version">バージョン %1$s</string>
+    <string name="about_resources">リソース</string>
     <string name="about_repository">リポジトリ</string>
-    <string name="about_license_title">このアプリのライセンス</string>
-    <string name="about_license_text">本ソフトウェアは The Unlicense により公開されています。</string>
-    <string name="about_license_link">ライセンス</string>
-    <string name="about_oss_title">オープンソースライセンスの一覧</string>
+    <string name="about_bug_report">バグを報告</string>
+    <string name="about_license">ライセンス</string>
+    <string name="about_third_party_licenses">サードパーティライセンス</string>
 
     <!-- 連携解除の確認 -->
     <string name="unlink_dialog_title">連携を解除しますか？</string>

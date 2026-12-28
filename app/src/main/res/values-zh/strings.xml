@@ -40,11 +40,11 @@
     <string name="about_title">关于</string>
     <string name="about_back">返回</string>
     <string name="about_version">版本 %1$s</string>
-    <string name="about_repository">源代码仓库</string>
-    <string name="about_license_title">本应用的许可证</string>
-    <string name="about_license_text">本软件以 The Unlicense 发布到公有领域。</string>
-    <string name="about_license_link">许可证</string>
-    <string name="about_oss_title">开源许可证</string>
+    <string name="about_resources">资源</string>
+    <string name="about_repository">仓库</string>
+    <string name="about_bug_report">报告错误</string>
+    <string name="about_license">许可证</string>
+    <string name="about_third_party_licenses">第三方许可证</string>
 
     <!-- 連携解除の確認 -->
     <string name="unlink_dialog_title">要解除账户连接吗？</string>
